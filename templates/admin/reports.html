@@ -1,0 +1,238 @@
+{% extends "/admin/base.html" %}
+
+{% block title %}
+Reports Overview — Thane Admin
+{% endblock %}
+
+
+{% block content %}
+
+<div id="assigned-view" class="tab-panel">
+
+    <h1 class="dashboard-title">
+        {{ status.title() }} Reports Data
+    </h1>
+
+
+    <div class="reports-grid">
+
+        {% if reports %}
+
+            {% for report in reports %}
+
+            <div class="premium-card report-card">
+
+                <div class="report-header">
+
+                    <div>
+
+                        <div class="card-meta-id">
+                            #ID {{ report.id }}
+                        </div>
+
+                        <div class="card-main-title">
+                            {{ report.user_name or "Unknown User" }}
+                        </div>
+
+                    </div>
+
+
+                    {% if report.closed_date %}
+
+                        <span class="neon-pill status-closed">
+                            CLOSED
+                        </span>
+
+                    {% else %}
+
+                        <span class="neon-pill status-searching">
+                            SEARCHING
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="report-details">
+
+
+                    <div>
+
+                        <label>
+                            Mobile
+                        </label>
+
+                        <span>
+                            {{ report.user_mobile or "N/A" }}
+                        </span>
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Officer
+                        </label>
+
+                        {% if report.officer_name %}
+
+                            <span>
+                                {{ report.officer_name }}
+                            </span>
+
+                        {% else %}
+
+                            <span>
+                                Unassigned
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Object
+                        </label>
+
+                        <span>
+                            {{ report.object }}
+                        </span>
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Train
+                        </label>
+
+                        <span>
+                            {{ report.train_number }}
+                        </span>
+
+                    </div>
+
+
+                    {% set seat_parts = report.coach_seat.split('/') if report.coach_seat else [] %}
+
+
+                    <div>
+
+                        <label>
+                            Coach
+                        </label>
+
+                        <span>
+                            {{ seat_parts[0] if seat_parts|length > 0 else "N/A" }}
+                        </span>
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Seat
+                        </label>
+
+                        <span>
+                            {{ seat_parts[1] if seat_parts|length > 1 else "N/A" }}
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+                <div class="report-description">
+
+                    <label>
+                        Description
+                    </label>
+
+                    <p>
+                        {{ report.description }}
+                    </p>
+
+                </div>
+
+
+                <div class="row-action-flex">
+{% if status == "assigned" %}
+<a
+    href="/found?data={{ report.id }}"
+class="btn-ui-secondary"
+style="
+    color: #50c800;
+    text-decoration: none;
+    border: 1px solid #50c800;
+    background: rgba(37, 219, 43, 0.266);
+    box-shadow: 0 0 6px rgba(74, 222, 128, 0.08);
+"
+>
+    Recovered
+</a>
+<a
+    href="/not-found?data={{ report.id }}"
+    class="btn-ui-secondary" style="color: rgb(255, 0, 0); text-decoration: none;border: 1px solid rgb(255, 0, 0);background-color: rgba(255, 0, 0, 0.189);"
+>
+    Not Recovered
+</a>
+{% endif %}
+
+                    {% if status == "unassigned" %}
+
+                        <select
+                            class="btn-ui-primary"
+                            data-report-id="{{ report.id }}"
+                        >
+
+                            <option value="" selected disabled>
+                                Assign Officer
+                            </option>
+
+                            <!--
+                            We will populate officers here
+                            in the next step.
+                            -->
+
+                        </select>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+
+        {% else %}
+
+            <div class="premium-card">
+
+                <h2>
+                    No {{ status }} reports
+                </h2>
+
+                <p>
+                    There are currently no
+                    {{ status }} reports.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

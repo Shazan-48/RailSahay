@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset Password - RailSahay</title>
+  
+  <!-- Fonts & Font Awesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --blue: #155eef;
+      --blue-dark: #0d3fb0;
+      --blue-light: #eaf0ff;
+      --navy: #0f172a;
+      --sub: #5b6472;
+      --gold: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans', sans-serif;
+    }
+
+    body {
+      background: #f8fafc;
+      color: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Background Blobs */
+    .bg-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(85px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: .95;
+      mix-blend-mode: multiply;
+    }
+
+    .bg-blob-1 {
+      width: 450px;
+      height: 450px;
+      top: -150px;
+      left: -140px;
+      background: radial-gradient(circle, rgba(21,94,239,.45) 0%, rgba(59,130,246,.25) 38%, transparent 72%);
+    }
+
+    .bg-blob-2 {
+      width: 420px;
+      height: 420px;
+      top: 220px;
+      right: -170px;
+      background: radial-gradient(circle, rgba(124,58,237,.38) 0%, rgba(139,92,246,.22) 40%, transparent 72%);
+    }
+
+    .bg-blob-3 {
+      width: 520px;
+      height: 520px;
+      bottom: 40px;
+      left: -200px;
+      background: radial-gradient(circle, rgba(13,63,176,.36) 0%, rgba(37,99,235,.22) 42%, transparent 72%);
+    }
+
+    .bg-blob-4 {
+      width: 400px;
+      height: 400px;
+      bottom: -150px;
+      right: 40px;
+      background: radial-gradient(circle, rgba(6,182,212,.35) 0%, rgba(56,189,248,.20) 42%, transparent 72%);
+    }
+
+    /* Navigation Header */
+    header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-mark-img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(21, 94, 239, 0.25));
+    }
+
+    .brand-text h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .brand-text p {
+      font-size: 8.5px;
+      color: var(--sub);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      color: var(--navy);
+      border: 1px solid #dfe4eb;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .back-btn:hover {
+      background: #ffffff;
+      color: var(--blue);
+      border-color: #bfd3fe;
+      transform: translateX(-3px);
+      box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+    }
+
+    /* Centered Auth Card Container */
+    .centered-container {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 20px 40px;
+    }
+
+    /* High Dynamic Card Box */
+    .auth-card-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .auth-card-wrapper::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(21, 94, 239, 0.5), rgba(124, 58, 237, 0.3), rgba(6, 182, 212, 0.4));
+      filter: blur(14px);
+      opacity: 0.6;
+      z-index: -1;
+      transition: opacity 0.3s ease;
+    }
+
+    .auth-card-wrapper:hover::before {
+      opacity: 0.85;
+    }
+
+    .auth-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 1);
+      border-radius: 22px;
+      padding: 38px 32px;
+      box-shadow: 
+        0 25px 50px -12px rgba(15, 23, 42, 0.18),
+        0 0 0 1px rgba(226, 232, 240, 0.8);
+    }
+
+    .auth-card-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .card-logo-container {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 68px;
+      height: 68px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 
+        0 8px 20px rgba(21, 94, 239, 0.12),
+        0 0 0 1px rgba(226, 232, 240, 0.8);
+      margin-bottom: 14px;
+      padding: 8px;
+    }
+
+    .card-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .auth-card-header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.4px;
+      margin-bottom: 6px;
+    }
+
+    .auth-card-header p {
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.45;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .input-icon-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon-wrapper i {
+      position: absolute;
+      left: 14px;
+      color: #94a3b8;
+      font-size: 14px;
+      transition: color 0.2s ease;
+    }
+
+    .input-icon-wrapper input {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 13.5px;
+      color: var(--navy);
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .input-icon-wrapper input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(21, 94, 239, 0.12);
+    }
+
+    .input-icon-wrapper input:focus + i,
+    .input-icon-wrapper input:not(:placeholder-shown) + i {
+      color: var(--blue);
+    }
+
+    .input-icon-wrapper input:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* Backend Feedback Messages */
+    .status-msg {
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-msg.error {
+      color: #dc2626;
+    }
+
+    .status-msg.success {
+      color: #16a34a;
+    }
+
+    .field-note {
+      font-size: 12px;
+      color: var(--sub);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    /* Submit Button */
+    .btn-submit {
+      width: 100%;
+      padding: 13px 18px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(21, 94, 239, 0.28);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(21, 94, 239, 0.38);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+
+    .card-footer {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid #f1f5f9;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--sub);
+      line-height: 1.5;
+    }
+
+    .card-footer a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 700;
+      margin-left: 4px;
+      transition: color 0.2s ease;
+    }
+
+    .card-footer a:hover {
+      color: var(--blue-dark);
+      text-decoration: underline;
+    }
+
+    /* Desktop Responsive Blobs */
+    @media (min-width: 761px) {
+      .bg-blob { filter: blur(105px); opacity: 1; }
+      .bg-blob-1 { width: 650px; height: 650px; top: -250px; left: -230px; }
+      .bg-blob-2 { width: 590px; height: 590px; top: 80px; right: -240px; }
+      .bg-blob-3 { width: 700px; height: 700px; bottom: 10px; left: -300px; }
+      .bg-blob-4 { width: 550px; height: 550px; bottom: -230px; right: 20px; }
+    }
+
+    /* Mobile Adaptations */
+    @media (max-width: 760px) {
+      .bg-blob { filter: blur(65px); opacity: .85; }
+      .bg-blob-1 { width: 300px; height: 300px; top: -100px; left: -120px; }
+      .bg-blob-2 { width: 280px; height: 280px; top: 360px; right: -120px; }
+      .bg-blob-3 { width: 330px; height: 330px; bottom: 180px; left: -150px; }
+      .bg-blob-4 { width: 280px; height: 280px; bottom: -100px; right: -70px; }
+
+      header { padding: 14px 16px; }
+      .auth-card { padding: 28px 20px; border-radius: 18px; }
+      .auth-card-header h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Background Blobs -->
+  <div class="bg-blob bg-blob-1"></div>
+  <div class="bg-blob bg-blob-2"></div>
+  <div class="bg-blob bg-blob-3"></div>
+  <div class="bg-blob bg-blob-4"></div>
+
+  <!-- Header -->
+  <header>
+    <a href="/" class="brand">
+      <img src="/static/rs2.png" alt="RailSahay Logo" class="brand-mark-img" style="border-radius: 20px;">
+      <div class="brand-text">
+        <h2>RailSahay</h2>
+        <p>RPF PASSENGER ASSISTANCE PORTAL</p>
+      </div>
+    </a>
+    <a href="/" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Home</a>
+  </header>
+
+  <!-- Main Container -->
+  <main class="centered-container">
+    <div class="auth-card-wrapper">
+      <div class="auth-card">
+
+        <div class="auth-card-header">
+          <div class="card-logo-container">
+            <img src="/static/rs2.png" alt="RailSahay Icon" class="card-logo-img" style="border-radius: 20px;">
+          </div>
+          <h1>Reset Password</h1>
+          <p>Verify your email to reset your password</p>
+        </div>
+
+        <div id="alert-box" style="display: none; margin-bottom: 12px; text-align: center; font-size: 14px;"></div>
+
+        <!-- form1: Request OTP -->
+        <form id="resetForm" action="/forgot/user" method="post">
+          <div class="form-group">
+            <label for="reset-email">Email</label>
+            <div class="input-icon-wrapper">
+              <input
+                type="email"
+                id="reset-email"
+                name="email"
+                placeholder="Enter your registered email"
+                required
+              >
+              <i class="fa-regular fa-envelope"></i>
+            </div>
+            
+            {% if status == False %}
+              <div class="status-msg error"><i class="fa-solid fa-circle-exclamation"></i> Email not registered with us!</div>
+            {% elif status == True %}
+              <div class="status-msg success"><i class="fa-solid fa-circle-check"></i> Email Found</div>
+            {% endif %}
+          </div>
+          <button type="submit" id="action-btn" class="btn-submit">
+            <span>Send OTP</span> <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+
+        <div style="margin: 24px 0; border-bottom: 1px dashed #e2e8f0;"></div>
+
+        <!-- form2: Validate OTP -->
+        <form id="otpForm" action="/otp/user" method="post">
+          <div class="form-group">
+            <label for="otp-input">OTP</label>
+            <div class="input-icon-wrapper">
+              <input
+                type="text"
+                id="otp-input"
+                name="otp"
+                placeholder="Enter OTP sent to your mail"
+                maxlength="6"
+                {% if not status %}disabled{% endif %}
+              >
+              <i class="fa-solid fa-key"></i>
+            </div>
+          </div>
+
+          <div class="field-note" id="field-note">
+            OTP will be enabled after it is sent to your email.
+          </div>
+
+          <button type="submit" class="btn-submit" {% if not status %}style="opacity: 0.7;"{% endif %}>
+            <span>Validate OTP</span> <i class="fa-solid fa-shield-check"></i>
+          </button>
+        </form>
+
+        <div class="card-footer">
+          Remember your password?
+          <a href="/login/user">Back to Login</a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>

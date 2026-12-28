@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPF Officer Duty Terminal — {{data.station}} Station</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-canvas: #090611;
+            --bg-surface: rgba(18, 14, 32, 0.7);
+            --bg-sidebar: rgba(13, 10, 24, 0.95);
+            --border-glow: rgba(239, 68, 68, 0.15);
+            --border-card: rgba(255, 255, 255, 0.05);
+
+            --text-primary: #f3f1f7;
+            --text-secondary: #9f9baa;
+            --text-muted: #686375;
+
+            --brand-primary: #ef4444;
+            --brand-glow: rgba(239, 68, 68, 0.25);
+            --brand-gradient: linear-gradient(135deg, #fb7185 0%, #dc2626 100%);
+
+            --neon-amber: #f97316;
+            --neon-amber-glow: rgba(249, 115, 22, 0.15);
+            --neon-indigo: #ef4444;
+            --neon-indigo-glow: rgba(239, 68, 68, 0.15);
+
+            --status-online: #22c55e;
+            --status-online-glow: rgba(34, 197, 94, 0.2);
+        }
+
+        html[data-theme="light"], body[data-theme="light"] {
+            --bg-canvas: #f8f6fc;
+            --bg-surface: rgba(255, 255, 255, 0.85);
+            --bg-sidebar: rgba(255, 255, 255, 0.95);
+            --border-card: rgba(0, 0, 0, 0.06);
+            --text-primary: #1a1625;
+            --text-secondary: #585365;
+            --text-muted: #8d889b;
+            --brand-glow: rgba(239, 68, 68, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: var(--bg-canvas);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(239, 68, 68, 0.05), transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(220, 38, 38, 0.04), transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* HEADER */
+        header {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0 16px;
+        }
+
+        .brand-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .theme-toggle-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-card);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(16px);
+        }
+
+        /* MAIN CONTAINER */
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .premium-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-card);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        /* OFFICER STATUS CARD */
+        .officer-profile-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-card);
+        }
+
+        .officer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .officer-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .officer-badge {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.8px;
+        }
+
+        /* INTERACTIVE DRAGGABLE / SLIDING TOGGLE */
+        .duty-toggle-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border-card);
+            text-align: center;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 100%;
+            max-width: 280px;
+            height: 52px;
+            border-radius: 99px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 3px;
+            overflow: hidden;
+            user-select: none;
+            touch-action: pan-y;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .toggle-knob {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--brand-gradient);
+            box-shadow: 0 0 12px var(--brand-glow);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 13px;
+            z-index: 2;
+        }
+
+        .toggle-knob.dragging {
+            transition: none !important;
+        }
+
+        .toggle-label {
+            position: absolute;
+            width: 100%;
+            left: 0;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--brand-primary);
+            user-select: none;
+            padding-left: 36px;
+            transition: all 0.3s ease;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ACTIVE / ONLINE STATE */
+        body.is-online .toggle-switch {
+            background: var(--status-online-glow);
+            border-color: rgba(34, 197, 94, 0.4);
+        }
+
+        body.is-online .toggle-knob {
+            background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%);
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+        }
+
+        body.is-online .toggle-label {
+            color: var(--status-online);
+            padding-left: 0;
+            padding-right: 36px;
+        }
+
+        /* PERMANENT DISPATCH CARD */
+        .dispatch-card {
+            border: 1px solid var(--brand-primary);
+            box-shadow: 0 0 24px var(--brand-glow);
+            animation: pulse-border 1.5s infinite alternate;
+            display: block;
+        }
+
+        @keyframes pulse-border {
+            from { border-color: rgba(239, 68, 68, 0.3); }
+            to { border-color: rgba(239, 68, 68, 1); }
+        }
+
+        .dispatch-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .dispatch-tag {
+            background: var(--brand-gradient);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .dispatch-timer {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--neon-amber);
+        }
+
+        .dispatch-details {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .detail-label {
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* ACTION BUTTONS */
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 10px;
+        }
+
+        .btn-ui-primary {
+            background: var(--brand-gradient);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--brand-glow);
+        }
+
+        .btn-ui-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-card);
+            color: var(--text-secondary);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <span class="brand-title">{{data.station.title()}} Station RPF</span>
+        <button class="theme-toggle-btn" onclick="handleThemeToggle()">
+            <span id="themeIcon">☀️</span>
+        </button>
+    </header>
+
+    <div class="app-container">
+
+        <!-- OFFICER DUTY STATUS -->
+        <div class="premium-card">
+            <div class="officer-profile-bar">
+                <div class="officer-info">
+                    <span class="officer-name">{{ data.name }}</span>
+                    <span class="officer-badge">STATION: {{ data.station }}</span>
+                </div>
+                <div id="statusBadge" class="dispatch-tag" style="background: rgba(255,255,255,0.05); color: var(--text-muted); border: 1px solid var(--border-card);">
+                    OFFLINE
+                </div>
+            </div>
+
+            <!-- SLIDING DUTY TOGGLE -->
+            <div class="duty-toggle-wrapper">
+                <div class="toggle-switch" id="toggleSwitch">
+                    <div class="toggle-knob" id="toggleKnob">OFF</div>
+                    <span class="toggle-label" id="toggleLabel">SLIDE TO GO ON DUTY</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PERMANENT DISPATCH CARD -->
+        {% for report in reports %}
+        <div class="premium-card dispatch-card">
+            <div class="dispatch-header">
+                <span class="dispatch-tag">NEW INCIDENT DISPATCH</span>
+                <span class="dispatch-timer">ACCEPT IN 00:24</span>
+            </div>
+
+            <div class="dispatch-details">
+                <div>
+                    <span class="detail-label">Incident Type</span>
+                    <p class="detail-value" style="font-size: 16px; font-weight: 700; color: var(--brand-primary);">{{ report.object }}</p>
+                </div>
+                
+                <div class="detail-row" style="margin-top: 6px;">
+                    <div>
+                        <span class="detail-label">Location</span>
+                        <p class="detail-value">{{ report.train_number }}</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="detail-label">Priority</span>
+                        <p class="detail-value" style="color: var(--neon-amber);">{{ report.coach_seat }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <button class="btn-ui-secondary">Decline</button>
+                <button class="btn-ui-primary">Accept Response</button>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <script>
+        let isOnline = "{{ data.status }}" === "Active";
+        let isDragging = false;
+        let wasDragging = false;
+        let startX = 0;
+        let currentX = 0;
+
+        const toggleSwitch = document.getElementById('toggleSwitch');
+        const toggleKnob = document.getElementById('toggleKnob');
+        const toggleLabel = document.getElementById('toggleLabel');
+        const statusBadge = document.getElementById('statusBadge');
+
+        function getMaxSlideDistance() {
+            return toggleSwitch.clientWidth - toggleKnob.clientWidth - 6; // Padding adjustment
+        }
+
+        function setDutyState(online, updateUrl = true) {
+            isOnline = online;
+            const body = document.body;
+            const maxDistance = getMaxSlideDistance();
+
+            toggleKnob.style.transform = isOnline ? `translateX(${maxDistance}px)` : 'translateX(0px)';
+
+            if (isOnline) {
+                body.classList.add('is-online');
+                toggleKnob.textContent = 'ON';
+                toggleLabel.textContent = 'YOU ARE ON DUTY';
+                statusBadge.textContent = 'ONLINE';
+                statusBadge.style.background = 'var(--status-online-glow)';
+                statusBadge.style.color = 'var(--status-online)';
+                statusBadge.style.border = '1px solid rgba(34, 197, 94, 0.4)';
+            } else {
+                body.classList.remove('is-online');
+                toggleKnob.textContent = 'OFF';
+                toggleLabel.textContent = 'SLIDE TO GO ON DUTY';
+                statusBadge.textContent = 'OFFLINE';
+                statusBadge.style.background = 'rgba(255,255,255,0.05)';
+                statusBadge.style.color = 'var(--text-muted)';
+                statusBadge.style.border = '1px solid var(--border-card)';
+            }
+
+if (updateUrl) {
+    fetch("{{ url_for('officer_status') }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            status: isOnline ? "Active" : "Inactive"
+        })
+    })
+    .then(response => {
+        if (response.ok) {
+            window.location.reload();
+        }
+    })
+    .catch(error => {
+        console.error("Failed to update officer status:", error);
+    });
+}
+        }
+
+        // DRAG & CLICK EVENTS
+
+        function handleDragStart(e) {
+            isDragging = true;
+            wasDragging = false;
+
+            toggleKnob.classList.add('dragging');
+
+            startX = e.type.includes('touch')
+                ? e.touches[0].clientX
+                : e.clientX;
+
+            // Start from the knob's current position
+            currentX = isOnline ? getMaxSlideDistance() : 0;
+        }
+
+        function handleDragMove(e) {
+            if (!isDragging) return;
+
+            const clientX = e.type.includes('touch')
+                ? e.touches[0].clientX
+                : e.clientX;
+
+            const deltaX = clientX - startX;
+
+            if (Math.abs(deltaX) > 5) {
+                wasDragging = true;
+            }
+
+            const maxDistance = getMaxSlideDistance();
+            const basePosition = isOnline ? maxDistance : 0;
+
+            currentX = Math.max(
+                0,
+                Math.min(maxDistance, basePosition + deltaX)
+            );
+
+            toggleKnob.style.transform = `translateX(${currentX}px)`;
+        }
+
+        function handleDragEnd() {
+            if (!isDragging) return;
+
+            isDragging = false;
+            toggleKnob.classList.remove('dragging');
+
+            const maxDistance = getMaxSlideDistance();
+            const threshold = maxDistance / 2;
+
+            if (currentX > threshold) {
+                setDutyState(true);
+            } else {
+                setDutyState(false);
+            }
+        }
+
+        toggleSwitch.addEventListener('click', () => {
+            if (wasDragging) {
+                wasDragging = false;
+                return;
+            }
+
+            setDutyState(!isOnline);
+        });
+
+        toggleKnob.addEventListener('mousedown', handleDragStart);
+        window.addEventListener('mousemove', handleDragMove);
+        window.addEventListener('mouseup', handleDragEnd);
+
+        toggleKnob.addEventListener('touchstart', handleDragStart, {
+            passive: true
+        });
+
+        window.addEventListener('touchmove', handleDragMove, {
+            passive: true
+        });
+
+        window.addEventListener('touchend', handleDragEnd);
+
+        // INITIALIZE URL PARAMETER CHECK ON LOAD
+        window.addEventListener('DOMContentLoaded', () => {
+            setDutyState(isOnline, false);
+        });
+
+        // THEME TOGGLE
+        function handleThemeToggle() {
+            const htmlElement = document.documentElement;
+            const currentTheme = htmlElement.getAttribute('data-theme') || 'dark';
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            htmlElement.setAttribute('data-theme', newTheme);
+            document.getElementById('themeIcon').textContent = newTheme === 'light' ? '🌙' : '☀️';
+        }
+    </script>
+</body>
+</html>

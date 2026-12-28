@@ -1,0 +1,489 @@
+{% extends "/officer/base.html" %}
+
+{% block title %}Reports Overview — Thane RPF{% endblock %}
+
+{% block content %}
+
+<style>
+    /* =========================================================
+       REPORTS HEADER
+    ========================================================= */
+
+    .reports-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+
+        margin-bottom: 22px;
+    }
+
+    .reports-heading {
+        font-family: 'Space Grotesk', sans-serif;
+
+        font-size: 28px;
+        font-weight: 700;
+
+        color: var(--text-primary);
+        letter-spacing: -0.5px;
+    }
+
+    .reports-subtitle {
+        margin-top: 5px;
+
+        color: var(--text-secondary);
+
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .report-count {
+        min-width: 42px;
+        height: 42px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 12px;
+
+        background: rgba(239, 68, 68, 0.10);
+        border: 1px solid rgba(239, 68, 68, 0.18);
+
+        color: var(--brand-primary);
+
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+
+    /* =========================================================
+       REPORT LIST
+    ========================================================= */
+
+    .reports-list {
+        display: grid;
+        gap: 14px;
+    }
+
+
+    /* =========================================================
+       REPORT CARD
+    ========================================================= */
+
+    .report-card {
+        position: relative;
+
+        overflow: hidden;
+
+        background: var(--bg-surface);
+
+        border: 1px solid var(--border-card);
+        border-radius: 16px;
+
+        padding: 20px;
+
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+
+        box-shadow:
+            0 4px 20px rgba(0, 0, 0, 0.16);
+
+        transition:
+            transform 0.2s ease,
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+    .report-card::before {
+        content: "";
+
+        position: absolute;
+
+        top: 0;
+        left: 0;
+        bottom: 0;
+
+        width: 3px;
+
+        background: var(--brand-gradient);
+
+        opacity: 0.9;
+    }
+
+    .report-card:hover {
+        transform: translateY(-2px);
+
+        border-color: rgba(239, 68, 68, 0.20);
+
+        box-shadow:
+            0 8px 30px rgba(0, 0, 0, 0.22),
+            0 0 25px rgba(239, 68, 68, 0.05);
+    }
+
+
+    /* =========================================================
+       CARD HEADER
+    ========================================================= */
+
+    .report-card-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+
+        gap: 15px;
+
+        margin-bottom: 17px;
+    }
+
+    .report-object {
+        font-family: 'Space Grotesk', sans-serif;
+
+        font-size: 18px;
+        font-weight: 700;
+
+        color: var(--text-primary);
+
+        line-height: 1.3;
+    }
+
+    .report-id {
+        flex-shrink: 0;
+
+        padding: 5px 9px;
+
+        border-radius: 7px;
+
+        background: rgba(239, 68, 68, 0.08);
+        border: 1px solid rgba(239, 68, 68, 0.12);
+
+        color: var(--text-secondary);
+
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+
+    /* =========================================================
+       DESCRIPTION
+    ========================================================= */
+
+    .report-description {
+        margin-bottom: 18px;
+
+        color: var(--text-secondary);
+
+        font-size: 13px;
+        line-height: 1.65;
+    }
+
+
+    /* =========================================================
+       REPORT DETAILS
+    ========================================================= */
+
+    .report-details {
+        display: grid;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        gap: 10px;
+    }
+
+    .report-detail {
+        padding: 11px 12px;
+
+        border-radius: 10px;
+
+        background: rgba(255, 255, 255, 0.025);
+
+        border: 1px solid var(--border-card);
+    }
+
+    html[data-theme="light"] .report-detail {
+        background: rgba(0, 0, 0, 0.025);
+    }
+
+    .detail-label {
+        display: block;
+
+        margin-bottom: 4px;
+
+        color: var(--text-muted);
+
+        font-size: 10px;
+        font-weight: 700;
+
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+    }
+
+    .detail-value {
+        display: block;
+
+        color: var(--text-primary);
+
+        font-size: 12px;
+        font-weight: 600;
+
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+
+    /* =========================================================
+       EMPTY STATE
+    ========================================================= */
+
+    .empty-reports {
+        padding: 50px 25px;
+
+        text-align: center;
+
+        background: var(--bg-surface);
+
+        border: 1px solid var(--border-card);
+        border-radius: 16px;
+
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+
+    .empty-icon {
+        width: 50px;
+        height: 50px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        margin: 0 auto 14px;
+
+        border-radius: 14px;
+
+        background: rgba(34, 197, 94, 0.08);
+
+        border: 1px solid rgba(34, 197, 94, 0.14);
+
+        font-size: 22px;
+    }
+
+    .empty-title {
+        margin-bottom: 5px;
+
+        font-family: 'Space Grotesk', sans-serif;
+
+        color: var(--text-primary);
+
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .empty-text {
+        color: var(--text-secondary);
+
+        font-size: 13px;
+    }
+
+
+    /* =========================================================
+       MOBILE
+    ========================================================= */
+
+    @media (max-width: 650px) {
+
+        .reports-header {
+            align-items: center;
+        }
+
+        .reports-heading {
+            font-size: 23px;
+        }
+
+        .report-card {
+            padding: 17px;
+        }
+
+        .report-details {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 420px) {
+
+        .reports-header {
+            margin-bottom: 16px;
+        }
+
+        .reports-heading {
+            font-size: 21px;
+        }
+
+        .report-count {
+            min-width: 38px;
+            height: 38px;
+        }
+
+        .report-details {
+            grid-template-columns: 1fr;
+        }
+
+        .report-card-header {
+            margin-bottom: 14px;
+        }
+    }
+</style>
+
+
+<!-- =========================================================
+     HEADER
+========================================================= -->
+
+<div class="reports-header">
+
+    <div>
+        <h1 class="reports-heading">
+            Assigned Reports
+        </h1>
+
+        <p class="reports-subtitle">
+            Open cases currently assigned to your duty account.
+        </p>
+    </div>
+
+    <div class="report-count">
+        {{ reports|length }}
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     REPORTS
+========================================================= -->
+
+{% if reports %}
+
+<div class="reports-list">
+
+    {% for report in reports %}
+
+    <article class="report-card">
+
+        <!-- HEADER -->
+
+        <div class="report-card-header">
+
+            <h2 class="report-object">
+                {{ report.object }}
+            </h2>
+
+            <span class="report-id">
+                #{{ report.id }}
+            </span>
+
+        </div>
+
+
+        <!-- DESCRIPTION -->
+
+        {% if report.description %}
+
+        <p class="report-description">
+            {{ report.description }}
+        </p>
+
+        {% endif %}
+
+
+        <!-- DETAILS -->
+
+        <div class="report-details">
+
+            <div class="report-detail">
+
+                <span class="detail-label">
+                    Train
+                </span>
+
+                <span class="detail-value">
+                    {{ report.train_number or 'Not provided' }}
+                </span>
+
+            </div>
+
+
+            <div class="report-detail">
+
+                <span class="detail-label">
+                    Coach / Seat
+                </span>
+
+                <span class="detail-value">
+                    {{ report.coach_seat or 'Not provided' }}
+                </span>
+
+            </div>
+
+
+            <div class="report-detail">
+
+                <span class="detail-label">
+                    Station
+                </span>
+
+                <span class="detail-value">
+                    {{ report.station or 'Not provided' }}
+                </span>
+
+            </div>
+
+
+            <div class="report-detail">
+
+                <span class="detail-label">
+                    Submitted
+                </span>
+
+                <span class="detail-value">
+                    {{ report.submission_date or 'Not available' }}
+                </span>
+
+            </div>
+
+        </div>
+
+    </article>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<!-- =========================================================
+     EMPTY STATE
+========================================================= -->
+
+<div class="empty-reports">
+
+    <div class="empty-icon">
+        ✓
+    </div>
+
+    <h2 class="empty-title">
+        No Open Reports
+    </h2>
+
+    <p class="empty-text">
+        There are currently no open reports assigned to you.
+    </p>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

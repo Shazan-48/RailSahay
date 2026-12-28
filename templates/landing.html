@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>RailSahay - Where Passengers Feel Connected</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        railBlue: '#003366',
+                        railGold: '#DAA520',
+                        railOrange: '#FF6600',
+                        railDark: '#0A1118',
+                    },
+                    fontFamily: {
+                        sans: ['Manrope', 'Noto Sans', 'sans-serif'],
+                        heading: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Embedded Custom Styles & Animations -->
+    <style>
+        body {
+            font-family: 'Manrope', 'Noto Sans', sans-serif;
+            background-color: #060a0f;
+            color: #f1f5f9;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Glassmorphism Styles */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(218, 165, 32, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px -10px rgba(0, 51, 102, 0.5);
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #DAA520 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #FFD700 0%, #DAA520 50%, #FF8C00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Hero Scroll Driven Effects */
+        #hero-branding {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        #intro-tagline {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        /* Responsive Mobile Timeline Track */
+        .timeline-container {
+            position: relative;
+        }
+
+        .timeline-track {
+            position: absolute;
+            left: 24px;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            z-index: 1;
+        }
+
+        @media (min-width: 768px) {
+            .timeline-track {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+
+        .timeline-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(180deg, #003366 0%, #DAA520 50%, #FF6600 100%);
+            border-radius: 2px;
+            transition: height 0.1s linear;
+            box-shadow: 0 0 15px rgba(218, 165, 32, 0.6);
+        }
+
+        .moving-dot {
+            position: absolute;
+            left: 24px;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background: #FF6600;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #FF6600, 0 0 30px #FF6600;
+            z-index: 10;
+            transition: top 0.1s linear;
+        }
+
+        @media (min-width: 768px) {
+            .moving-dot {
+                left: 50%;
+                width: 24px;
+                height: 24px;
+                border-width: 4px;
+            }
+        }
+
+        .timeline-step {
+            opacity: 0.35;
+            transform: translateY(20px);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .timeline-step.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .node-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #0f172a;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.875rem;
+            transition: all 0.4s ease;
+            z-index: 2;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 768px) {
+            .node-circle {
+                width: 48px;
+                height: 48px;
+                font-size: 1rem;
+            }
+        }
+
+        .timeline-step.active .node-circle {
+            border-color: #DAA520;
+            background: #003366;
+            color: #FFD700;
+            box-shadow: 0 0 18px rgba(218, 165, 32, 0.6);
+            transform: scale(1.1);
+        }
+
+        /* Background Animated Blobs */
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            opacity: 0.22;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: pulse 8s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.18; }
+            100% { transform: scale(1.18) translate(20px, -15px); opacity: 0.3; }
+        }
+
+        /* Custom Touch Target Rules */
+        .touch-target {
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #DAA520;
+        }
+    </style>
+</head>
+<body class="relative min-h-screen pb-16 md:pb-0">
+
+    <div class="blob w-72 md:w-96 h-72 md:h-96 bg-blue-600 top-10 left-5"></div>
+    <div class="blob w-72 md:w-96 h-72 md:h-96 bg-amber-500 top-[30%] right-5"></div>
+    <div class="blob w-80 md:w-[30rem] h-80 md:h-[30rem] bg-orange-600 top-[70%] left-10"></div>
+
+    <header class="fixed top-0 left-0 right-0 z-40 glass-panel border-b border-slate-800/80 px-3 sm:px-6 py-2.5 transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <!-- Branding + Logo + Government Badge -->
+            <a href="#hero" class="flex items-center space-x-2 sm:space-x-3 group">
+                <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-900 border border-amber-500/30 overflow-hidden flex items-center justify-center p-1 shadow-md shadow-blue-900/30">
+                    <!-- Custom Requested Logo with Fallback -->
+                    <img src="/static/rs.png" alt="RailSahay Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'fa-solid fa-train text-amber-400 text-lg\'></i>';">
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <span class="font-heading font-extrabold text-lg sm:text-xl tracking-tight text-white">Rail<span class="text-amber-400">Sahay</span></span>
+                        <span class="bg-blue-950/90 text-blue-300 border border-blue-700/50 text-[9px] sm:text-[10px] uppercase font-bold tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full flex items-center gap-1">
+                            <i class="fa-solid fa-shield-halved text-[8px] text-amber-400"></i> <span class="hidden sm:inline">Govt. Authorized</span><span class="sm:hidden">Govt.</span>
+                        </span>
+                    </div>
+                    <p class="text-[9px] sm:text-[10px] text-slate-400 tracking-wide font-medium hidden sm:block">Indian Railways Official Passenger Assistance Portal</p>
+                </div>
+            </a>
+
+            <!-- Desktop Nav Links -->
+            <nav class="hidden lg:flex items-center space-x-8 text-sm font-semibold text-slate-300">
+                <a href="#hero" class="hover:text-amber-400 transition-colors py-2">Home</a>
+                <a href="#how-it-works" class="hover:text-amber-400 transition-colors py-2">How It Works</a>
+                <a href="#features" class="hover:text-amber-400 transition-colors py-2">Features</a>
+                <a href="#stats" class="hover:text-amber-400 transition-colors py-2">Impact & Stats</a>
+            </nav>
+
+            <!-- Navigation Buttons (Desktop & Tablet) -->
+            <div class="hidden sm:flex items-center space-x-2.5">
+                <!-- RPF Officer Login Button -->
+                <a href="/login/officer" class="touch-target inline-flex items-center justify-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-red-700 to-red-900 border border-red-500/50 hover:border-red-400 shadow-md shadow-red-950/40 hover:scale-[1.02] active:scale-95 transition-all group">
+                    <i class="fa-solid fa-user-shield text-amber-300 mr-2 group-hover:rotate-12 transition-transform"></i>
+                    <span>RPF Login</span>
+                </a>
+
+                <!-- User Login / Register Button -->
+                <a href="/login/user" class="touch-target inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-blue-700 via-amber-600 to-orange-600 shadow-md shadow-amber-900/30 hover:shadow-amber-600/40 hover:scale-[1.02] active:scale-95 transition-all">
+                    <i class="fa-solid fa-right-to-bracket text-amber-200 mr-2"></i>
+                    <span>Login / Register</span>
+                </a>
+            </div>
+
+            <!-- Mobile Hamburger Toggle -->
+            <div class="flex items-center space-x-2 sm:hidden">
+                <a href="/login/officer" class="touch-target px-2.5 py-1.5 rounded-lg bg-red-900/60 border border-red-500/40 text-red-200 text-xs font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-user-shield text-amber-300"></i>
+                    <span>RPF</span>
+                </a>
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu" class="touch-target w-10 h-10 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 flex items-center justify-center text-lg active:bg-slate-800">
+                    <i class="fa-solid fa-bars" id="menu-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer Navigation Overlay -->
+        <div id="mobile-drawer" class="fixed inset-x-0 top-[57px] bg-slate-950/95 backdrop-blur-2xl border-b border-slate-800 hidden sm:hidden transition-all duration-300 shadow-2xl px-4 py-6 space-y-4">
+            <div class="flex flex-col space-y-3 font-semibold text-slate-200 text-sm">
+                <a href="#hero" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-slate-900 flex items-center justify-between border border-transparent hover:border-slate-800">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-house text-amber-400"></i> Home</span>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+                </a>
+                <a href="#how-it-works" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-slate-900 flex items-center justify-between border border-transparent hover:border-slate-800">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-route text-amber-400"></i> How It Works</span>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+                </a>
+                <a href="#features" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-slate-900 flex items-center justify-between border border-transparent hover:border-slate-800">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-cubes text-amber-400"></i> Assistance Modules</span>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+                </a>
+                <a href="#stats" onclick="toggleMobileMenu()" class="p-3 rounded-xl hover:bg-slate-900 flex items-center justify-between border border-transparent hover:border-slate-800">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-chart-line text-amber-400"></i> Impact & Stats</span>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+                </a>
+            </div>
+
+            <div class="pt-4 border-t border-slate-800 grid grid-cols-1 gap-2.5">
+                <a href="/login/user" class="touch-target w-full py-3 rounded-xl bg-gradient-to-r from-blue-700 via-amber-600 to-orange-600 text-white font-bold text-center text-sm shadow-md flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket text-amber-200"></i> Passenger Login / Register
+                </a>
+                <a href="/login/officer
+                " class="touch-target w-full py-3 rounded-xl bg-gradient-to-r from-red-800 to-red-950 border border-red-500/50 text-white font-bold text-center text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-shield text-amber-300"></i> RPF Officer Login Portal
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <section id="hero" class="relative min-h-[90vh] md:min-h-screen pt-24 md:pt-28 pb-12 flex flex-col justify-center items-center px-4 overflow-hidden">
+        
+        <!-- Background Overlay Image -->
+        <div class="absolute inset-0 z-0 opacity-15 bg-[url('https://images.unsplash.com/photo-1532105956626-9569c03602f6?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center filter grayscale pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-4xl mx-auto text-center space-y-6 md:space-y-8 my-auto">
+            
+            <!-- Hero Branding Container -->
+            <div id="hero-branding" class="space-y-4 md:space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full glass-card border border-amber-500/30 text-amber-300 text-[11px] sm:text-xs font-semibold uppercase tracking-widest shadow-inner max-w-[90vw] truncate">
+                    <i class="fa-solid text-xs fa-bullhorn text-orange-400 shrink-0"></i> <span class="truncate">24/7 Real-Time Railway Support Network</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl md:text-7xl font-heading font-extrabold tracking-tight leading-tight text-white">
+                    Rail<span class="text-gradient-gold">Sahay</span> Assistance
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-lg md:text-xl max-w-2xl mx-auto font-normal leading-relaxed px-2">
+                    Empowering Indian Railway passengers with swift emergency medical aid, lost item retrieval, and instant operational support.
+                </p>
+            </div>
+
+            <!-- Intro Tagline Box -->
+            <div id="intro-tagline" class="pt-2 sm:pt-4 space-y-4 opacity-95">
+                <div class="p-5 sm:p-8 rounded-2xl sm:rounded-3xl glass-card border border-blue-500/20 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 sm:w-32 sm:h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                    <span class="text-[10px] sm:text-xs uppercase font-bold text-amber-400 tracking-widest block mb-1 sm:mb-2">Our Core Mission</span>
+                    <h2 class="text-xl sm:text-3xl md:text-4xl font-heading font-bold text-white leading-snug">
+                        "Where Passengers Feel <span class="text-gradient-gold underline decoration-amber-500/40">Connected</span> & Supported"
+                    </h2>
+                    <p class="mt-2.5 sm:mt-3 text-slate-300 text-xs sm:text-base max-w-xl mx-auto leading-relaxed">
+                        Bridging passengers directly with train conductors, RPF personnel, and medical responders in real time across 7,000+ stations.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Quick Action Mobile CTAs -->
+            <div class="pt-2 sm:pt-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md mx-auto">
+  
+                <a href="#how-it-works" class="touch-target w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-amber-500/50 text-slate-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+                    <span>Explore Journey</span>
+                    <i class="fa-solid fa-arrow-down text-amber-400"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="hidden sm:flex absolute bottom-4 left-1/2 -translate-x-1/2 flex-col items-center gap-1.5 opacity-70 animate-bounce">
+            <span class="text-[10px] uppercase font-mono tracking-widest text-slate-400">Scroll to Explore</span>
+            <i class="fa-solid fa-chevron-down text-amber-400 text-xs"></i>
+        </div>
+    </section>
+
+    <section id="how-it-works" class="py-16 md:py-24 px-4 relative z-10 max-w-5xl mx-auto">
+        <div class="text-center space-y-2 sm:space-y-3 mb-12 sm:mb-16">
+            <span class="px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 uppercase tracking-widest">
+                Seamless Resolution Process
+            </span>
+            <h2 class="text-2xl sm:text-4xl md:text-5xl font-heading font-extrabold text-white">How It Works</h2>
+            <p class="text-slate-400 text-xs sm:text-base max-w-lg mx-auto">
+                Our dynamic 5-step journey timeline guarantees fast ticket & grievance resolution onboard.
+            </p>
+        </div>
+
+        <!-- Central Mobile-First Rail Timeline -->
+        <div class="timeline-container relative py-4 sm:py-10" id="timeline-wrapper">
+            
+            <!-- Dynamic Scroll Rail Track -->
+            <div class="timeline-track">
+                <div class="timeline-progress" id="timeline-progress-bar"></div>
+            </div>
+
+            <!-- Moving Rail Node Dot -->
+            <div class="moving-dot" id="moving-dot" style="top: 0%;"></div>
+
+            <!-- Step 1 -->
+            <div class="timeline-step grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 items-center mb-12 sm:mb-20 relative z-10" id="step-1">
+                <div class="md:text-right space-y-2.5 order-2 md:order-1 pl-12 md:pl-0">
+                    <span class="bg-blue-900/60 text-blue-300 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border border-blue-700/50 inline-block">Step 01</span>
+                    <h3 class="text-lg sm:text-2xl font-bold text-white">Report & Instant Registration</h3>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                        Passenger submits a lost item claim via train details through the website.
+                    </p>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+                        <i class="fa-solid fa-bolt"></i> Instant Alert Generation
+                    </div>
+                </div>
+                <div class="flex items-center justify-start md:justify-start order-1 md:order-2 pl-0 md:pl-12">
+                    <div class="node-circle mr-3 md:mr-0 md:-ml-6 bg-slate-900 text-slate-300">1</div>
+                    <div class="glass-card p-4 rounded-xl sm:rounded-2xl w-full max-w-sm">
+                        <div class="flex items-center space-x-2.5 text-amber-400 mb-1.5">
+                            <i class="fa-solid fa-file-circle-plus text-xl sm:text-2xl"></i>
+                            <span class="font-bold text-white text-xs sm:text-sm">Submission</span>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-slate-400">Your report with all details gets into the RailSahay System.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="timeline-step grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 items-center mb-12 sm:mb-20 relative z-10" id="step-2">
+                <div class="flex items-center justify-end md:justify-end order-1 pl-0 md:pr-12">
+                    <div class="glass-card p-4 rounded-xl sm:rounded-2xl w-full max-w-sm hidden md:block text-right">
+                        <div class="flex items-center justify-end space-x-2.5 text-amber-400 mb-1.5">
+                            <span class="font-bold text-white text-xs sm:text-sm">Live Triangulation</span>
+                            <i class="fa-solid fa-location-crosshairs text-xl sm:text-2xl"></i>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-slate-400">Integrates with NTES live train data to pinpoint train speed and next stop.</p>
+                    </div>
+                    <div class="node-circle mr-3 md:mr-0 md:-mr-6 bg-slate-900 text-slate-300 md:order-2">2</div>
+                </div>
+                <div class="space-y-2.5 order-2 pl-12 md:pl-0">
+                    <span class="bg-amber-900/60 text-amber-300 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-700/50 inline-block">Step 02</span>
+                    <h3 class="text-lg sm:text-2xl font-bold text-white">Live Station Triangulation</h3>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                        The platform cross-references real-time train tracking data (NTES) with passenger geo-coordinates to identify the nearest station team.
+                    </p>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+                        <i class="fa-solid fa-satellite"></i> Live GPS Sync
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="timeline-step grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 items-center mb-12 sm:mb-20 relative z-10" id="step-3">
+                <div class="md:text-right space-y-2.5 order-2 md:order-1 pl-12 md:pl-0">
+                    <span class="bg-orange-900/60 text-orange-300 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border border-orange-700/50 inline-block">Step 03</span>
+                    <h3 class="text-lg sm:text-2xl font-bold text-white">Onboard Staff & RPF Dispatch</h3>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                        Immediate alert dispatched to the active TTE (Train Ticket Examiner), Railway Protection Force (RPF), and station superintendent.
+                    </p>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+                        <i class="fa-solid fa-user-shield"></i> On-Ground Action
+                    </div>
+                </div>
+                <div class="flex items-center justify-start md:justify-start order-1 md:order-2 pl-0 md:pl-12">
+                    <div class="node-circle mr-3 md:mr-0 md:-ml-6 bg-slate-900 text-slate-300">3</div>
+                    <div class="glass-card p-4 rounded-xl sm:rounded-2xl w-full max-w-sm">
+                        <div class="flex items-center space-x-2.5 text-amber-400 mb-1.5">
+                            <i class="fa-solid fa-walkie-talkie text-xl sm:text-2xl"></i>
+                            <span class="font-bold text-white text-xs sm:text-sm">Staff Handshake</span>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-slate-400">On-board conductor receives push notification with berth coordinates.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="timeline-step grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 items-center mb-12 sm:mb-20 relative z-10" id="step-4">
+                <div class="flex items-center justify-end md:justify-end order-1 pl-0 md:pr-12">
+                    <div class="glass-card p-4 rounded-xl sm:rounded-2xl w-full max-w-sm hidden md:block text-right">
+                        <div class="flex items-center justify-end space-x-2.5 text-amber-400 mb-1.5">
+                            <span class="font-bold text-white text-xs sm:text-sm">Luggage Searching</span>
+                            <i class="fa-solid fa-qrcode text-xl sm:text-2xl"></i>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-slate-400">Your belonging gets searched at the details you have provided.</p>
+                    </div>
+                    <div class="node-circle mr-3 md:mr-0 md:-mr-6 bg-slate-900 text-slate-300 md:order-2">4</div>
+                </div>
+                <div class="space-y-2.5 order-2 pl-12 md:pl-0">
+                    <span class="bg-emerald-900/60 text-emerald-300 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border border-emerald-700/50 inline-block">Step 04</span>
+                    <h3 class="text-lg sm:text-2xl font-bold text-white">Inspection and Securing</h3>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                        Responding staff performs on-spot inspection, verification of lost items, Store it securely at RPF offices.
+                    </p>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+                        <i class="fa-solid fa-lock"></i> Encrypted Security
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="timeline-step grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 items-center relative z-10" id="step-5">
+                <div class="md:text-right space-y-2.5 order-2 md:order-1 pl-12 md:pl-0">
+                    <span class="bg-purple-900/60 text-purple-300 text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border border-purple-700/50 inline-block">Step 05</span>
+                    <h3 class="text-lg sm:text-2xl font-bold text-white">Handover & Case Closure</h3>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                        Item returned or medical assistance rendered with live signature, closing feedback loop with automated SMS confirmation.
+                    </p>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
+                        <i class="fa-solid fa-circle-check"></i> Case Resolved
+                    </div>
+                </div>
+                <div class="flex items-center justify-start md:justify-start order-1 md:order-2 pl-0 md:pl-12">
+                    <div class="node-circle mr-3 md:mr-0 md:-ml-6 bg-slate-900 text-slate-300">5</div>
+                    <div class="glass-card p-4 rounded-xl sm:rounded-2xl w-full max-w-sm">
+                        <div class="flex items-center space-x-2.5 text-emerald-400 mb-1.5">
+                            <i class="fa-solid fa-heart-circle-check text-xl sm:text-2xl"></i>
+                            <span class="font-bold text-white text-xs sm:text-sm">Passenger Delight</span>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-slate-400">Complete audit trail updated on centralized RailSahay server.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="features" class="py-16 md:py-20 px-4 relative z-10 max-w-7xl mx-auto">
+        <div class="text-center space-y-2 sm:space-y-3 mb-12 sm:mb-16">
+            <span class="px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold bg-blue-500/10 text-blue-400 border border-blue-500/30 uppercase tracking-widest">
+                Comprehensive Modules
+            </span>
+            <h2 class="text-2xl sm:text-4xl md:text-5xl font-heading font-extrabold text-white">Dive into <span class="text-gradient-gold">RailSahay</span></h2>
+            <p class="text-slate-400 text-xs sm:text-base max-w-xl mx-auto">
+                Specialized emergency modules crafted for every passenger safety scenario during train journeys.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            
+            <!-- Module 1: Emergency Medical -->
+            <div class="glass-card p-6 sm:p-8 rounded-2xl sm:rounded-3xl relative group overflow-hidden border border-red-500/20 hover:border-red-500/50 flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-red-900/40 border border-red-500/40 text-red-400 flex items-center justify-center text-xl sm:text-2xl mb-5 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-kit-medical"></i>
+                    </div>
+                    <span class="text-[10px] sm:text-xs font-bold text-red-400 uppercase tracking-widest block mb-1">Priority 1 Response</span>
+                    <h3 class="text-xl sm:text-2xl font-bold text-white mb-2.5">Emergency Medical Aid</h3>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-6">
+                        Immediate doctor dispatch at the upcoming station halt for critical sickness, injury, or onboard medical supplies delivery.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between text-[11px] sm:text-xs font-semibold text-slate-400 border-t border-slate-800/80 pt-4">
+                    <span><i class="fa-solid fa-clock text-amber-400 mr-1"></i> 12 Min Halt Sync</span>
+                    <span><i class="fa-solid fa-user-doctor text-blue-400 mr-1"></i> Certified Medics</span>
+                </div>
+            </div>
+
+            <!-- Module 2: Lost Luggage -->
+            <div class="glass-card p-6 sm:p-8 rounded-2xl sm:rounded-3xl relative group overflow-hidden border border-amber-500/20 hover:border-amber-500/50 flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-900/40 border border-amber-500/40 text-amber-400 flex items-center justify-center text-xl sm:text-2xl mb-5 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-suitcase-rolling"></i>
+                    </div>
+                    <span class="text-[10px] sm:text-xs font-bold text-amber-400 uppercase tracking-widest block mb-1">Smart Recovery</span>
+                    <h3 class="text-xl sm:text-2xl font-bold text-white mb-2.5">Lost & Found Luggage</h3>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-6">
+                        Report forgotten luggage or personal belongings. Smart matching connects found items directly with seat & PNR history.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between text-[11px] sm:text-xs font-semibold text-slate-400 border-t border-slate-800/80 pt-4">
+                    <span><i class="fa-solid fa-shield text-emerald-400 mr-1"></i> OTP Handover</span>
+                    <span><i class="fa-solid fa-boxes-packing text-orange-400 mr-1"></i> Central Locker</span>
+                </div>
+            </div>
+
+            <!-- Module 3: Seat Occupation -->
+
+
+        </div>
+    </section>
+
+    <section id="stats" class="py-12 md:py-16 px-4 relative z-10 max-w-7xl mx-auto">
+        <div class="glass-panel p-6 sm:p-12 rounded-2xl sm:rounded-3xl border border-amber-500/20 bg-gradient-to-r from-slate-900/90 via-blue-950/40 to-slate-900/90 shadow-2xl">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center">
+                
+                <div class="space-y-1 sm:space-y-2">
+                    <div class="text-2xl sm:text-4xl md:text-5xl font-heading font-extrabold text-white text-gradient-gold">98.4%</div>
+                    <div class="text-[10px] sm:text-xs font-semibold text-slate-300 uppercase tracking-wider">Resolution Rate</div>
+                </div>
+
+                <div class="space-y-1 sm:space-y-2">
+                    <div class="text-2xl sm:text-4xl md:text-5xl font-heading font-extrabold text-white text-gradient-gold">&lt; 1m</div>
+                    <div class="text-[10px] sm:text-xs font-semibold text-slate-300 uppercase tracking-wider">Avg Response Time</div>
+                </div>
+
+                <div class="space-y-1 sm:space-y-2">
+                    <div class="text-2xl sm:text-4xl md:text-5xl font-heading font-extrabold text-white text-gradient-gold">2.4M+</div>
+                    <div class="text-[10px] sm:text-xs font-semibold text-slate-300 uppercase tracking-wider">Passengers Helped</div>
+                </div>
+
+                <div class="space-y-1 sm:space-y-2">
+                    <div class="text-2xl sm:text-4xl md:text-5xl font-heading font-extrabold text-white text-gradient-gold">7,300+</div>
+                    <div class="text-[10px] sm:text-xs font-semibold text-slate-300 uppercase tracking-wider">Stations Covered</div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 md:py-20 px-4 relative z-10 max-w-4xl mx-auto text-center">
+        <div class="glass-card p-8 sm:p-14 rounded-2xl sm:rounded-3xl border border-amber-500/30 relative overflow-hidden space-y-5 sm:space-y-6">
+            <div class="absolute -bottom-10 -right-10 w-40 h-40 sm:w-48 sm:h-48 bg-orange-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <h2 class="text-2xl sm:text-4xl md:text-5xl font-heading font-extrabold text-white leading-tight">
+                Ready to Experience Safe & Connected Travel?
+            </h2>
+            <p class="text-slate-300 text-xs sm:text-base max-w-xl mx-auto leading-relaxed">
+                Join millions of Indian Railways passengers. Register now to manage claims, track assistance live, and travel stress-free.
+            </p>
+
+            <div class="pt-2 sm:pt-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 max-w-md mx-auto">
+                <!-- User Login/Register CTA Button -->
+                <a href="/login/user" class="touch-target w-full sm:w-auto px-7 py-3.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-amber-500 via-orange-600 to-red-600 shadow-xl shadow-orange-900/40 hover:scale-105 active:scale-95 transition-all text-center">
+                    <i class="fa-solid fa-user-plus mr-2"></i> Create Free Passenger Account
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="relative z-10 border-t border-slate-800/80 bg-slate-950/90 px-4 py-8 text-xs text-slate-400">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+            <div class="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-3">
+                <div class="w-7 h-7 rounded-lg bg-slate-900 border border-amber-500/30 overflow-hidden flex items-center justify-center p-0.5">
+                    <img src="/static/rs.png" alt="RailSahay" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'fa-solid fa-train text-amber-400 text-xs\'></i>';">
+                </div>
+                <span class="font-bold text-white">RailSahay Digital Assistance Portal</span>
+                <span class="hidden sm:inline">•</span>
+                <span>© 2026 Ministry of Railways, Govt of India.</span>
+            </div>
+            <div class="flex flex-wrap justify-center items-center gap-4 text-[11px] sm:text-xs">
+                <a href="/login/user" class="hover:text-amber-400 transition-colors">Passenger Portal</a>
+                <a href="/login/officer" class="text-red-400 hover:text-red-300 font-semibold transition-colors">RPF Officer Login</a>
+                <a href="#" class="hover:text-amber-400 transition-colors">Helpline 139</a>
+            </div>
+        </div>
+    </footer>
+
+
+
+    <div id="complaint-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+        <div class="glass-card w-full max-w-lg p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-amber-500/40 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeComplaintModal()" aria-label="Close modal" class="touch-target absolute top-3 right-3 text-slate-400 hover:text-white text-xl w-10 h-10 flex items-center justify-center rounded-xl bg-slate-900/60 border border-slate-700">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center space-y-1.5 mb-5">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-500/20 text-amber-400 mx-auto flex items-center justify-center text-lg sm:text-xl mb-1">
+                    <i class="fa-solid fa-triangle-exclamation text-orange-400"></i>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-bold text-white">Rapid Rail Grievance</h3>
+                <p class="text-xs text-slate-400">Directly alerts onboard TTE & Nearest RPF Unit</p>
+            </div>
+
+            <form onsubmit="handleComplaintSubmit(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">10-Digit PNR Number</label>
+                    <input type="text" maxlength="10" placeholder="e.g., 2849104829" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-amber-400 transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Incident Type</label>
+                    <select required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400 transition-colors">
+                        <option value="">-- Select Emergency Type --</option>
+                        <option value="medical">Medical Emergency Aid</option>
+                        <option value="lost">Lost Property / Luggage Claim</option>
+                        <option value="seat">Unauthorized Seat Occupation</option>
+                        <option value="cleanliness">Coach Cleanliness & Water</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Brief Description / Coach & Berth</label>
+                    <textarea rows="2" placeholder="e.g., Coach B3, Seat 42. Requiring immediate assistance..." required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-amber-400 transition-colors"></textarea>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="touch-target w-full py-3 rounded-xl bg-gradient-to-r from-orange-600 via-amber-600 to-amber-500 text-white font-bold text-sm shadow-lg shadow-orange-950/50 hover:brightness-110 active:scale-95 transition-all">
+                        Dispatch Immediate Assistance Alert
+                    </button>
+                </div>
+            </form>
+            
+            <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+                <span>Official Staff Login?</span>
+                <a href="/login/officer" class="text-red-400 font-bold hover:underline flex items-center gap-1">
+                    <i class="fa-solid fa-user-shield"></i> RPF Portal
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile Drawer Menu Toggle Function
+        function toggleMobileMenu() {
+            const drawer = document.getElementById('mobile-drawer');
+            const icon = document.getElementById('menu-icon');
+            if (drawer.classList.contains('hidden')) {
+                drawer.classList.remove('hidden');
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-xmark');
+            } else {
+                drawer.classList.add('hidden');
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            }
+        }
+
+        // Modal Open/Close Controls
+        function openComplaintModal() {
+            const modal = document.getElementById('complaint-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+            }, 10);
+        }
+
+        function closeComplaintModal() {
+            const modal = document.getElementById('complaint-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function handleComplaintSubmit(e) {
+            e.preventDefault();
+            alert("Emergency Complaint Dispatched Successfully! Responding TTE and nearest RPF officers have been notified.");
+            closeComplaintModal();
+        }
+
+        // Scroll Interactions & Mobile Optimized Timeline Update
+        window.addEventListener('scroll', () => {
+            const scrollPos = window.scrollY;
+            const heroBranding = document.getElementById('hero-branding');
+            const introTagline = document.getElementById('intro-tagline');
+
+            if (heroBranding && introTagline && window.innerWidth > 640) {
+                let opacityHero = 1 - (scrollPos / 350);
+                if (opacityHero < 0) opacityHero = 0;
+                heroBranding.style.opacity = opacityHero;
+                heroBranding.style.transform = `translateY(-${scrollPos * 0.2}px)`;
+
+                let scaleIntro = 0.96 + Math.min(scrollPos / 1000, 0.04);
+                introTagline.style.transform = `scale(${scaleIntro})`;
+            }
+
+            updateTimelineOnScroll();
+        });
+
+        function updateTimelineOnScroll() {
+            const timelineWrapper = document.getElementById('timeline-wrapper');
+            const progressBar = document.getElementById('timeline-progress-bar');
+            const movingDot = document.getElementById('moving-dot');
+            const steps = document.querySelectorAll('.timeline-step');
+
+            if (!timelineWrapper || !progressBar || !movingDot) return;
+
+            const rect = timelineWrapper.getBoundingClientRect();
+            const windowHeight = window.innerHeight;
+
+            const totalHeight = rect.height;
+            const currentPosition = windowHeight / 2 - rect.top;
+            
+            let percentage = (currentPosition / totalHeight) * 100;
+            if (percentage < 0) percentage = 0;
+            if (percentage > 100) percentage = 100;
+
+            progressBar.style.height = `${percentage}%`;
+            movingDot.style.top = `${percentage}%`;
+
+            steps.forEach((step) => {
+                const stepRect = step.getBoundingClientRect();
+                if (stepRect.top < windowHeight * 0.82) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+        }
+
+        window.onload = function() {
+            updateTimelineOnScroll();
+        };
+    </script>
+</body>
+</html>

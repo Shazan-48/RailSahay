@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Submitting Report - RailSahay</title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            margin: 0;
+
+            min-height: 100vh;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #0f172a;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            color: #e5e7eb;
+        }
+
+
+        .container {
+
+            width: 90%;
+
+            max-width: 500px;
+
+            text-align: center;
+
+            background: #1e293b;
+
+            border: 1px solid #334155;
+
+            border-radius: 18px;
+
+            padding: 45px 30px;
+
+            box-shadow:
+                0 15px 40px
+                rgba(0, 0, 0, 0.35);
+        }
+
+
+        .logo {
+
+            font-size: 32px;
+
+            font-weight: bold;
+
+            color: #f8fafc;
+
+            margin-bottom: 35px;
+        }
+
+
+        .logo span {
+
+            color: #818cf8;
+        }
+
+
+        .spinner {
+
+            width: 55px;
+
+            height: 55px;
+
+            border: 5px solid #334155;
+
+            border-top: 5px solid #818cf8;
+
+            border-radius: 50%;
+
+            margin: 0 auto 30px;
+
+            animation:
+                spin 1s linear infinite;
+        }
+
+
+        @keyframes spin {
+
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+
+        }
+
+
+        #status {
+
+            font-size: 20px;
+
+            font-weight: 600;
+
+            color: #f8fafc;
+
+            margin-bottom: 12px;
+        }
+
+
+        #substatus {
+
+            font-size: 14px;
+
+            color: #94a3b8;
+
+            min-height: 20px;
+        }
+
+
+        .progress {
+
+            margin-top: 30px;
+
+            width: 100%;
+
+            height: 6px;
+
+            background: #334155;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+        }
+
+
+        .progress-bar {
+
+            height: 100%;
+
+            width: 0%;
+
+            background: #818cf8;
+
+            transition:
+                width 0.5s ease;
+        }
+
+
+        .success {
+
+            color: #6ee7b7 !important;
+        }
+
+
+        .error {
+
+            color: #fda4af !important;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <div class="logo">
+
+        Rail<span>Sahay</span>
+
+    </div>
+
+
+    <div
+        class="spinner"
+        id="spinner"
+    ></div>
+
+
+    <div id="status">
+
+        Submitting report...
+
+    </div>
+
+
+    <div id="substatus">
+
+        Please wait.
+
+    </div>
+
+
+    <div class="progress">
+
+        <div
+            class="progress-bar"
+            id="progressBar"
+        ></div>
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+    const reportId =
+        {{ report_id }};
+
+
+    const statusElement =
+        document.getElementById(
+            "status"
+        );
+
+
+    const substatusElement =
+        document.getElementById(
+            "substatus"
+        );
+
+
+    const spinner =
+        document.getElementById(
+            "spinner"
+        );
+
+
+    const progressBar =
+        document.getElementById(
+            "progressBar"
+        );
+
+
+    function setStatus(
+        message,
+        submessage,
+        progress
+    ) {
+
+        statusElement.textContent =
+            message;
+
+        substatusElement.textContent =
+            submessage;
+
+        progressBar.style.width =
+            progress + "%";
+    }
+
+
+    function delay(ms) {
+
+        return new Promise(
+            resolve =>
+                setTimeout(
+                    resolve,
+                    ms
+                )
+        );
+
+    }
+
+
+    async function processReport() {
+
+        try {
+
+            // ==========================================
+            // STEP 1
+            // ==========================================
+
+            setStatus(
+                "Submitting report...",
+                "Saving your report.",
+                20
+            );
+
+
+            await delay(700);
+
+
+            // ==========================================
+            // STEP 2
+            // ==========================================
+
+            setStatus(
+                "Finding next station...",
+                "Checking live train information.",
+                45
+            );
+
+
+            const response =
+                await fetch(
+                    "/process-report",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body:
+                            JSON.stringify({
+                                report_id:
+                                    reportId
+                            })
+                    }
+                );
+
+
+            const result =
+                await response.json();
+
+
+            console.log(
+                "Process result:",
+                result
+            );
+
+
+            // ==========================================
+            // SELENIUM SUCCESS
+            // ==========================================
+
+            if (
+                result.success &&
+                result.status === "success"
+            ) {
+
+
+                setStatus(
+                    "Next station found!",
+                    result.station,
+                    65
+                );
+
+
+                await delay(800);
+
+
+                // ======================================
+                // OFFICER FOUND
+                // ======================================
+
+                if (
+                    result.officer_id
+                ) {
+
+                    setStatus(
+                        "Assigning officer...",
+                        "Finding the least-busy available officer.",
+                        85
+                    );
+
+                }
+
+
+                // ======================================
+                // NO OFFICER AVAILABLE
+                // ======================================
+
+                else {
+
+                    setStatus(
+                        "Station found!",
+                        "No officer is currently available at this station.",
+                        85
+                    );
+
+                }
+
+
+                await delay(800);
+
+
+                // ======================================
+                // FINAL
+                // ======================================
+
+                setStatus(
+                    "Report submission confirmed!",
+
+                    result.officer_id
+                        ? "Your report has been assigned successfully."
+                        : "Your report has been saved and is awaiting officer availability.",
+
+                    100
+                );
+
+
+                spinner.style.display =
+                    "none";
+
+
+                statusElement.classList.add(
+                    "success"
+                );
+
+
+                await delay(1800);
+
+
+                window.location.href =
+                    "/home/user";
+
+
+                return;
+            }
+
+
+            // ==========================================
+            // SELENIUM FAILED
+            // ==========================================
+
+            if (
+                result.success &&
+                result.status === "failed"
+            ) {
+
+
+                spinner.style.display =
+                    "none";
+
+
+                setStatus(
+                    "Next station not found",
+                    "Please enter the next station manually.",
+                    50
+                );
+
+
+                statusElement.classList.add(
+                    "error"
+                );
+
+
+                await delay(500);
+
+
+                // ======================================
+                // MANUAL STATION POPUP
+                // ======================================
+
+                const station =
+                    prompt(
+                        "We couldn't determine the train's next station.\n\n" +
+                        "Please enter the next station:"
+                    ).toUpperCase();
+
+
+                // ======================================
+                // USER CANCELLED
+                // ======================================
+
+                if (
+                    station === null ||
+                    station.trim() === ""
+                ) {
+
+                    statusElement.textContent =
+                        "Report submission cancelled.";
+
+                    substatusElement.textContent =
+                        "No station was provided.";
+
+                    return;
+                }
+
+
+                // ======================================
+                // MANUAL STATION
+                // ======================================
+
+                spinner.style.display =
+                    "block";
+
+
+                statusElement.classList.remove(
+                    "error"
+                );
+
+
+                setStatus(
+                    "Saving station...",
+                    "Using the station you provided.",
+                    65
+                );
+
+
+                await delay(500);
+
+
+                setStatus(
+                    "Assigning officer...",
+                    "Finding the least-busy available officer.",
+                    80
+                );
+
+
+                const manualResponse =
+                    await fetch(
+                        "/manual-station",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body:
+                                JSON.stringify({
+
+                                    report_id:
+                                        reportId,
+
+                                    station:
+                                        station.trim()
+
+                                })
+                        }
+                    );
+
+
+                const manualResult =
+                    await manualResponse.json();
+
+
+                console.log(
+                    "Manual station result:",
+                    manualResult
+                );
+
+
+                // ======================================
+                // MANUAL SUCCESS
+                // ======================================
+
+                if (
+                    manualResponse.ok &&
+                    manualResult.success
+                ) {
+
+
+                    setStatus(
+                        "Station saved!",
+                        manualResult.station,
+                        90
+                    );
+
+
+                    await delay(700);
+
+
+                    // ----------------------------------
+                    // OFFICER AVAILABLE
+                    // ----------------------------------
+
+                    if (
+                        manualResult.officer_id
+                    ) {
+
+                        setStatus(
+                            "Report submission confirmed!",
+                            "Your report has been assigned successfully.",
+                            100
+                        );
+
+                    }
+
+
+                    // ----------------------------------
+                    // NO OFFICER AVAILABLE
+                    // ----------------------------------
+
+                    else {
+
+                        setStatus(
+                            "Report submission confirmed!",
+                            "Station saved. No officer is currently available.",
+                            100
+                        );
+
+                    }
+
+
+                    spinner.style.display =
+                        "none";
+
+
+                    statusElement.classList.add(
+                        "success"
+                    );
+
+
+                    await delay(1800);
+
+
+                    window.location.href =
+                        "/home/user";
+
+
+                    return;
+                }
+
+
+                // ======================================
+                // MANUAL FAILED
+                // ======================================
+
+                throw new Error(
+                    manualResult.message ||
+                    "Unable to save station."
+                );
+
+            }
+
+
+            // ==========================================
+            // UNKNOWN RESPONSE
+            // ==========================================
+
+            throw new Error(
+                result.message ||
+                "Unexpected server response."
+            );
+
+
+        } catch (error) {
+
+
+            console.error(
+                error
+            );
+
+
+            spinner.style.display =
+                "none";
+
+
+            progressBar.style.width =
+                "100%";
+
+
+            statusElement.textContent =
+                "Something went wrong.";
+
+
+            substatusElement.textContent =
+                error.message ||
+                "Please try again.";
+
+
+            statusElement.classList.add(
+                "error"
+            );
+
+        }
+
+    }
+
+
+    // ==========================================
+    // START PROCESS
+    // ==========================================
+
+    processReport();
+
+</script>
+
+
+</body>
+
+</html>

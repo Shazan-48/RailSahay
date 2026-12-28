@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thane Admin Terminal — Login</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-canvas: #090611;
+            --bg-surface: rgba(18, 14, 32, 0.7);
+            --bg-sidebar: rgba(13, 10, 24, 0.95);
+            --border-glow: rgba(239, 68, 68, 0.15);
+            --border-card: rgba(255, 255, 255, 0.05);
+
+            --text-primary: #f3f1f7;
+            --text-secondary: #9f9baa;
+            --text-muted: #686375;
+
+            --brand-primary: #ef4444;
+            --brand-glow: rgba(239, 68, 68, 0.25);
+            --brand-gradient: linear-gradient(135deg, #fb7185 0%, #dc2626 100%);
+
+            --neon-amber: #f97316;
+            --neon-amber-glow: rgba(249, 115, 22, 0.15);
+            --neon-indigo: #ef4444;
+            --neon-indigo-glow: rgba(239, 68, 68, 0.15);
+        }
+
+        html[data-theme="light"], body[data-theme="light"] {
+            --bg-canvas: #f8f6fc;
+            --bg-surface: rgba(255, 255, 255, 0.85);
+            --bg-sidebar: rgba(255, 255, 255, 0.95);
+            --border-card: rgba(0, 0, 0, 0.06);
+            --text-primary: #1a1625;
+            --text-secondary: #585365;
+            --text-muted: #8d889b;
+            --brand-glow: rgba(239, 68, 68, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: var(--bg-canvas);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(239, 68, 68, 0.05), transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(220, 38, 38, 0.04), transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* HEADER */
+        header {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .brand-block {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--border-glow);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--brand-primary);
+        }
+
+        .brand-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .theme-toggle-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-card);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(16px);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        /* LOGIN CONTAINER */
+        .login-card-wrapper {
+            width: 100%;
+            max-width: 400px;
+            margin: auto 0;
+        }
+
+        .premium-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .login-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        /* STATUS BADGES */
+        .neon-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .status-searching {
+            background: var(--neon-amber-glow);
+            color: var(--neon-amber);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--neon-amber);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--neon-amber);
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        /* FORM CONTROLS */
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.8px;
+        }
+
+        .input-control {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 11px 14px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        html[data-theme="light"] .input-control {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .input-control:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 10px var(--brand-glow);
+        }
+
+        /* BUTTONS */
+        .btn-ui-primary {
+            background: var(--brand-gradient);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px var(--brand-glow);
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-ui-primary:hover {
+            opacity: 0.9;
+        }
+
+        /* FOOTER */
+        footer {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-align: center;
+            padding: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+
+
+        <button class="theme-toggle-btn" onclick="handleThemeToggle()">
+            <span id="themeIcon">☀️</span>
+            <span id="themeText">Light Mode</span>
+        </button>
+    </header>
+
+    <!-- CENTERED LOGIN CARD -->
+    <div class="login-card-wrapper">
+        <div class="premium-card">
+            
+            <div class="card-header">
+                <div class="neon-pill status-searching">
+                    <span class="pulse-dot"></span>
+                    <span>Terminal Online</span>
+                </div>
+                <h1 class="brand-title" style="font-size: 22px;">Admin Officer Login</h1>
+                <p class="login-subtitle">Control Room Gateway Access</p>
+            </div>
+
+            <form class="login-form" action="/login/admin" method="POST">
+                <div class="form-group">
+                    <label for="badge">Username</label>
+                    <input type="text" name = "username" id="badge" class="input-control" placeholder="admin-thane@rpf-cr.com" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Passcode / Token</label>
+                    <input type="password" name="password" id="password" class="input-control" placeholder="••••••••••••" required>
+                </div>
+
+                <button type="submit" class="btn-ui-primary">
+                    <span>Authenticate Session</span>
+                    <span style="font-size: 16px;">→</span>
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- TERMINAL FOOTER -->
+    <footer>
+        RESTRICTED ACCESS — SECURITY LEVEL 4 DATA ENCRYPTION (AES-256)
+    </footer>
+
+    <!-- INLINE THEME TOGGLE SCRIPT -->
+    <script>
+        function handleThemeToggle() {
+            const htmlElement = document.documentElement;
+            const currentTheme = htmlElement.getAttribute('data-theme') || 'dark';
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            htmlElement.setAttribute('data-theme', newTheme);
+            
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+            
+            if (newTheme === 'light') {
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'Dark Mode';
+            } else {
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'Light Mode';
+            }
+        }
+    </script>
+</body>
+</html>

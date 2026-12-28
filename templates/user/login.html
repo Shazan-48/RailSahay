@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passenger Login - RailSahay</title>
+  
+  <!-- Fonts & Font Awesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --blue: #155eef;
+      --blue-dark: #0d3fb0;
+      --blue-light: #eaf0ff;
+      --navy: #0f172a;
+      --sub: #5b6472;
+      --gold: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans', sans-serif;
+    }
+
+    body {
+      background: #f8fafc;
+      color: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Background Blobs */
+    .bg-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(85px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: .95;
+      mix-blend-mode: multiply;
+    }
+
+    .bg-blob-1 {
+      width: 450px;
+      height: 450px;
+      top: -150px;
+      left: -140px;
+      background: radial-gradient(circle, rgba(21,94,239,.45) 0%, rgba(59,130,246,.25) 38%, transparent 72%);
+    }
+
+    .bg-blob-2 {
+      width: 420px;
+      height: 420px;
+      top: 220px;
+      right: -170px;
+      background: radial-gradient(circle, rgba(124,58,237,.38) 0%, rgba(139,92,246,.22) 40%, transparent 72%);
+    }
+
+    .bg-blob-3 {
+      width: 520px;
+      height: 520px;
+      bottom: 40px;
+      left: -200px;
+      background: radial-gradient(circle, rgba(13,63,176,.36) 0%, rgba(37,99,235,.22) 42%, transparent 72%);
+    }
+
+    .bg-blob-4 {
+      width: 400px;
+      height: 400px;
+      bottom: -150px;
+      right: 40px;
+      background: radial-gradient(circle, rgba(6,182,212,.35) 0%, rgba(56,189,248,.20) 42%, transparent 72%);
+    }
+
+    /* Navigation Header */
+    header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-mark-img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(21, 94, 239, 0.25));
+    }
+
+    .brand-text h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .brand-text p {
+      font-size: 8.5px;
+      color: var(--sub);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      color: var(--navy);
+      border: 1px solid #dfe4eb;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .back-btn:hover {
+      background: #ffffff;
+      color: var(--blue);
+      border-color: #bfd3fe;
+      transform: translateX(-3px);
+      box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+    }
+
+    /* Centered Auth Card Container */
+    .centered-container {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 20px 40px;
+    }
+
+    /* High Dynamic Card Box */
+    .auth-card-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .auth-card-wrapper::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(21, 94, 239, 0.5), rgba(124, 58, 237, 0.3), rgba(6, 182, 212, 0.4));
+      filter: blur(14px);
+      opacity: 0.6;
+      z-index: -1;
+      transition: opacity 0.3s ease;
+    }
+
+    .auth-card-wrapper:hover::before {
+      opacity: 0.85;
+    }
+
+    .auth-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 1);
+      border-radius: 22px;
+      padding: 38px 32px;
+      box-shadow: 
+        0 25px 50px -12px rgba(15, 23, 42, 0.18),
+        0 0 0 1px rgba(226, 232, 240, 0.8);
+    }
+
+    .auth-card-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .card-logo-container {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 68px;
+      height: 68px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 
+        0 8px 20px rgba(21, 94, 239, 0.12),
+        0 0 0 1px rgba(226, 232, 240, 0.8);
+      margin-bottom: 14px;
+      padding: 8px;
+    }
+
+    .card-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .auth-card-header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.4px;
+      margin-bottom: 6px;
+    }
+
+    .auth-card-header p {
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.45;
+    }
+
+    /* ------------------------------------------------------------- */
+    /* CUSTOM RADIO INPUT SWITCHER STYLES                           */
+    /* ------------------------------------------------------------- */
+    .radio-inputs-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .radio-inputs {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      border-radius: 1rem;
+      background: linear-gradient(145deg, #e6e6e6, #ffffff);
+      box-sizing: border-box;
+      box-shadow:
+        5px 5px 15px rgba(0, 0, 0, 0.12),
+        -5px -5px 15px rgba(255, 255, 255, 0.9);
+      padding: 0.5rem;
+      width: 100%;
+      font-size: 14px;
+      gap: 0.5rem;
+    }
+
+    .radio-inputs .radio {
+      flex: 1 1 auto;
+      text-align: center;
+      position: relative;
+    }
+
+    .radio-inputs .radio input {
+      display: none;
+    }
+
+    .radio-inputs .radio .name {
+      display: flex;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 0.7rem;
+      border: none;
+      padding: 0.7rem 0;
+      color: #2d3748;
+      font-weight: 600;
+      font-family: inherit;
+      background: linear-gradient(145deg, #ffffff, #e6e6e6);
+      box-shadow:
+        3px 3px 6px rgba(0, 0, 0, 0.1),
+        -3px -3px 6px rgba(255, 255, 255, 0.7);
+      transition: all 0.2s ease;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .radio-inputs .radio input:checked + .name {
+      background: linear-gradient(145deg, #3b82f6, #2563eb);
+      color: white;
+      font-weight: 700;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      box-shadow:
+        inset 2px 2px 5px rgba(0, 0, 0, 0.2),
+        inset -2px -2px 5px rgba(255, 255, 255, 0.1),
+        3px 3px 8px rgba(59, 130, 246, 0.3);
+      transform: translateY(2px);
+    }
+
+    /* Hover effect */
+    .radio-inputs .radio:hover .name {
+      background: linear-gradient(145deg, #f0f0f0, #ffffff);
+      transform: translateY(-1px);
+      box-shadow:
+        4px 4px 8px rgba(0, 0, 0, 0.1),
+        -4px -4px 8px rgba(255, 255, 255, 0.8);
+    }
+
+    .radio-inputs .radio:hover input:checked + .name {
+      transform: translateY(1px);
+    }
+
+    /* Animation */
+    .radio-inputs .radio input:checked + .name {
+      animation: select 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Particles */
+    .radio-inputs .radio .name::before,
+    .radio-inputs .radio .name::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-inputs .radio input:checked + .name::before,
+    .radio-inputs .radio input:checked + .name::after {
+      animation: particles 0.8s ease-out forwards;
+    }
+
+    .radio-inputs .radio .name::before {
+      background: #60a5fa;
+      box-shadow: 0 0 6px #60a5fa;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .radio-inputs .radio .name::after {
+      background: #93c5fd;
+      box-shadow: 0 0 8px #93c5fd;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* Sparkles */
+    .radio-inputs .radio .name::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(
+        circle at var(--x, 50%) var(--y, 50%),
+        rgba(59, 130, 246, 0.3) 0%,
+        transparent 50%
+      );
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .radio-inputs .radio input:checked + .name::after {
+      opacity: 1;
+      animation: sparkle-bg 1s ease-out forwards;
+    }
+
+    /* Multiple particles */
+    .radio-inputs .radio input:checked + .name {
+      overflow: visible;
+    }
+
+    .radio-inputs .radio input:checked + .name::before {
+      box-shadow:
+        0 0 6px #60a5fa,
+        10px -10px 0 #60a5fa,
+        -10px -10px 0 #60a5fa;
+      animation: multi-particles-top 0.8s ease-out forwards;
+    }
+
+    .radio-inputs .radio input:checked + .name::after {
+      box-shadow:
+        0 0 8px #93c5fd,
+        10px 10px 0 #93c5fd,
+        -10px 10px 0 #93c5fd;
+      animation: multi-particles-bottom 0.8s ease-out forwards;
+    }
+
+    @keyframes select {
+      0% { transform: scale(0.95) translateY(2px); }
+      50% { transform: scale(1.05) translateY(-1px); }
+      100% { transform: scale(1) translateY(2px); }
+    }
+
+    @keyframes multi-particles-top {
+      0% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+      }
+      40% { opacity: 0.8; }
+      100% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-20px) scale(0);
+        box-shadow:
+          0 0 6px transparent,
+          20px -20px 0 transparent,
+          -20px -20px 0 transparent;
+      }
+    }
+
+    @keyframes multi-particles-bottom {
+      0% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+      }
+      40% { opacity: 0.8; }
+      100% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px) scale(0);
+        box-shadow:
+          0 0 8px transparent,
+          20px 20px 0 transparent,
+          -20px 20px 0 transparent;
+      }
+    }
+
+    @keyframes sparkle-bg {
+      0% { opacity: 0; transform: scale(0.2); }
+      50% { opacity: 1; }
+      100% { opacity: 0; transform: scale(2); }
+    }
+
+    /* Ripple effect */
+    .radio-inputs .radio .name::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle at var(--x, 50%) var(--y, 50%),
+        rgba(255, 255, 255, 0.5) 0%,
+        transparent 50%
+      );
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .radio-inputs .radio input:checked + .name::before {
+      animation: ripple 0.8s ease-out;
+    }
+
+    @keyframes ripple {
+      0% { opacity: 1; transform: scale(0.2); }
+      50% { opacity: 0.5; }
+      100% { opacity: 0; transform: scale(2.5); }
+    }
+
+    /* Glowing border */
+    .radio-inputs .radio input:checked + .name {
+      position: relative;
+    }
+
+    .radio-inputs .radio input:checked + .name::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background: linear-gradient(
+        45deg,
+        rgba(59, 130, 246, 0.5),
+        rgba(37, 99, 235, 0.5)
+      );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: border-glow 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes border-glow {
+      0% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+    /* ------------------------------------------------------------- */
+
+    /* Form Container & Smooth Section Switch Transitions */
+    .form-wrapper {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-section {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .form-section.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .input-icon-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon-wrapper i {
+      position: absolute;
+      left: 14px;
+      color: #94a3b8;
+      font-size: 14px;
+      transition: color 0.2s ease;
+    }
+
+    .input-icon-wrapper input {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 13.5px;
+      color: var(--navy);
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .input-icon-wrapper input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(21, 94, 239, 0.12);
+    }
+
+    .input-icon-wrapper input:focus + i,
+    .input-icon-wrapper input:not(:placeholder-shown) + i {
+      color: var(--blue);
+    }
+
+    .form-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      font-size: 12.5px;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--sub);
+      cursor: pointer;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .remember-me input {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .forgot-link {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 700;
+      transition: color 0.2s ease;
+    }
+
+    .forgot-link:hover {
+      color: var(--blue-dark);
+      text-decoration: underline;
+    }
+
+    /* Submit Button with Hover & Active Scale Effects */
+    .btn-submit {
+      width: 100%;
+      padding: 13px 18px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(21, 94, 239, 0.28);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(21, 94, 239, 0.38);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+
+    .card-footer {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid #f1f5f9;
+      text-align: center;
+      font-size: 12px;
+      color: var(--sub);
+      line-height: 1.5;
+    }
+
+    .card-footer strong {
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    /* Desktop Responsive Blobs */
+    @media (min-width: 761px) {
+      .bg-blob { filter: blur(105px); opacity: 1; }
+      .bg-blob-1 { width: 650px; height: 650px; top: -250px; left: -230px; }
+      .bg-blob-2 { width: 590px; height: 590px; top: 80px; right: -240px; }
+      .bg-blob-3 { width: 700px; height: 700px; bottom: 10px; left: -300px; }
+      .bg-blob-4 { width: 550px; height: 550px; bottom: -230px; right: 20px; }
+    }
+
+    /* Mobile Adaptations */
+    @media (max-width: 760px) {
+      .bg-blob { filter: blur(65px); opacity: .85; }
+      .bg-blob-1 { width: 300px; height: 300px; top: -100px; left: -120px; }
+      .bg-blob-2 { width: 280px; height: 280px; top: 360px; right: -120px; }
+      .bg-blob-3 { width: 330px; height: 330px; bottom: 180px; left: -150px; }
+      .bg-blob-4 { width: 280px; height: 280px; bottom: -100px; right: -70px; }
+
+      header { padding: 14px 16px; }
+      .auth-card { padding: 28px 20px; border-radius: 18px; }
+      .auth-card-header h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Blobs -->
+  <div class="bg-blob bg-blob-1"></div>
+  <div class="bg-blob bg-blob-2"></div>
+  <div class="bg-blob bg-blob-3"></div>
+  <div class="bg-blob bg-blob-4"></div>
+
+  <!-- Header -->
+  <header>
+    <a href="/" class="brand">
+      <img src="/static/rs2.png" alt="RailSahay Logo" class="brand-mark-img" style="border-radius: 20px;">
+      <div class="brand-text">
+        <h2>RailSahay</h2>
+        <p>RPF PASSENGER ASSISTANCE PORTAL</p>
+      </div>
+    </a>
+    <a href="/" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Home</a>
+  </header>
+
+  <!-- Login Card Container -->
+  <div class="centered-container">
+    <div class="auth-card-wrapper">
+      <div class="auth-card">
+        
+        <div class="auth-card-header">
+          <div class="card-logo-container">
+            <img src="/static/rs2.png" alt="RailSahay Icon" class="card-logo-img" style="border-radius: 20px;">
+          </div>
+          <h1>Passenger Account Center</h1>
+          <p>Access your reported lost items & RPF tracking updates</p>
+        </div>
+
+        <!-- Custom Radio Input Switcher -->
+        <div class="radio-inputs-wrapper">
+          <div class="radio-inputs">
+            <label class="radio">
+              <input checked type="radio" name="auth_switcher" id="radio-sign-in" onchange="switchTab('password')" />
+              <span class="name"><i class="fa-solid fa-key"></i> Sign In</span>
+            </label>
+            <label class="radio">
+              <input type="radio" name="auth_switcher" id="radio-register" onchange="switchTab('register')" />
+              <span class="name"><i class="fa-solid fa-user-plus"></i> Register</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-wrapper">
+          <!-- Password Form -->
+          <form id="password-form" class="form-section active" method="post" action="/login/user">
+            <div class="form-group">
+              <label for="email">Email or Mobile</label>
+              <div class="input-icon-wrapper">
+                <input type="text" id="email" placeholder="Enter your registered login ID" required name="username">
+                <i class="fa-regular fa-envelope"></i>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <div class="input-icon-wrapper">
+                <input type="password" id="password" placeholder="••••••••" required name="password">
+                <i class="fa-solid fa-lock"></i>
+              </div>
+            </div>
+            <div class="form-options">
+              <label class="remember-me">
+                <input type="checkbox"> Remember me
+              </label>
+              <a href="/forgot/user" class="forgot-link">Forgot?</a>
+            </div>
+            <button type="submit" class="btn-submit">
+              <span>Sign In</span> <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+
+          <!-- Quick Registration Form -->
+          <form id="register-form" class="form-section" onsubmit="alert('Account Created!');" action="/register" method="post">
+            <div class="form-group">
+              <label for="reg-name">Full Name</label>
+              <div class="input-icon-wrapper">
+                <input type="text" id="reg-name" placeholder="Your Name" required name="name">
+                <i class="fa-regular fa-user"></i>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="reg-mobile">Mobile Number</label>
+              <div class="input-icon-wrapper">
+                <input type="tel" id="reg-mobile" placeholder="10-digit mobile number" required name="mobno">
+                <i class="fa-solid fa-phone"></i>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="reg-email">Email (Your Username)</label>
+              <div class="input-icon-wrapper">
+                <input type="email" id="reg-email" placeholder="xyz@gmail.com" required name="email">
+                <i class="fa-regular fa-envelope"></i>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="reg-pass">Create Password</label>
+              <div class="input-icon-wrapper">
+                <input type="password" id="reg-pass" placeholder="Make a strong one!" required name="password">
+                <i class="fa-solid fa-lock"></i>
+              </div>
+            </div>
+            <button type="submit" class="btn-submit">
+              <span>Create Passenger Account</span> <i class="fa-solid fa-user-check"></i>
+            </button>
+          </form>
+        </div>
+
+        <div class="card-footer">
+          Need urgent emergency help on train? <br>
+          Call <strong>RPF Helpline 139</strong> directly.
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabName) {
+      const passForm = document.getElementById('password-form');
+      const regForm = document.getElementById('register-form');
+
+      if (tabName === 'password') {
+        regForm.classList.remove('active');
+        setTimeout(() => {
+          regForm.style.display = 'none';
+          passForm.style.display = 'block';
+          setTimeout(() => passForm.classList.add('active'), 20);
+        }, 150);
+
+      } else {
+        passForm.classList.remove('active');
+        setTimeout(() => {
+          passForm.style.display = 'none';
+          regForm.style.display = 'block';
+          setTimeout(() => regForm.classList.add('active'), 20);
+        }, 150);
+      }
+    }
+
+    // Dynamic mouse position tracking for sparkle radial background effect
+    document.querySelectorAll('.radio-inputs .radio .name').forEach(elem => {
+      elem.addEventListener('mousemove', e => {
+        const rect = elem.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        elem.style.setProperty('--x', `${x}%`);
+        elem.style.setProperty('--y', `${y}%`);
+      });
+    });
+  </script>
+
+</body>
+</html>

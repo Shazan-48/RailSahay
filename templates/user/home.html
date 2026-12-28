@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RailSahay — Official Citizen Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root{
+    --blue:#155eef;
+    --blue-dark:#0d3fb0;
+    --blue-light:#eaf0ff;
+    --navy:#05080f; /* Base deep midnight charcoal */
+    --sub:#5b6472;
+    --gold:#f59e0b;
+    --radius-card: 16px;
+    --shadow-infographic: 0 10px 25px -5px rgba(5, 8, 15, 0.08), 0 4px 6px -2px rgba(5, 8, 15, 0.03);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Noto Sans',sans-serif;}
+  body{background:#ffffff;color:var(--navy);min-height:100vh;}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 20px;}
+
+  /* Header Branding */
+  .brand-header {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+  }
+  .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+  }
+  .brand-text h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+  }
+  .brand-text p {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 600;
+  }
+  .govt-tag {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e2e8f0;
+  }
+
+  /* Navigation Wrapper */
+  .navbar-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+      box-shadow: 0 4px 20px -5px rgba(15, 23, 42, 0.05);
+  }
+  .navbar {
+      padding: 10px 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+  }
+  .navbar::-webkit-scrollbar { display: none; }
+  .nav-btn {
+      background: rgba(241, 245, 249, 0.8);
+      color: #334155;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11px;
+      border: 1px solid rgba(203, 213, 225, 0.6);
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.2s ease-in-out;
+  }
+  .nav-btn:hover {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+  }
+  .nav-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+      box-shadow: 0 4px 12px rgba(5, 8, 15, 0.15);
+  }
+
+  /* View Visibility Control */
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+
+  /* Hero Section — Configured for 1342x640 Banner Aspect Ratio */
+  .hero{
+    position:relative;
+    width:100%;
+    aspect-ratio: 1342 / 640;
+    height:auto;
+    max-height:640px;
+    margin:0 auto;
+    overflow:hidden;
+    background:#05080f;
+    isolation:isolate;
+  }
+  .hero-slides{ position:absolute; inset:0; }
+  .hero-slide{
+    position:absolute; inset:0;
+    background-size:cover; 
+    background-position:center;
+    opacity:0; 
+    transform:scale(1.05);
+    transition: opacity 1.3s ease, transform 6s ease;
+    filter: contrast(105%) brightness(78%) saturate(85%);
+  }
+  .hero-slide.active{ opacity:1; transform:scale(1); }
+  
+  /* Dark Vignette Overlay */
+  .hero-overlay{
+    position:absolute; inset:0;
+    background: linear-gradient(
+      180deg, 
+      rgba(5, 8, 15, 0.90) 0%, 
+      rgba(18, 34, 56, 0.60) 50%, 
+      rgba(5, 8, 15, 0.94) 100%
+    );
+    z-index:1;
+  }
+  .hero-brand{
+    position:absolute; top:0; left:0; right:0; z-index:5;
+    display:flex; align-items:center; justify-content:flex-end;
+    padding:22px 34px; border-bottom: 1px solid rgba(255,255,255,.15);
+  }
+  .hero-content{
+    position:relative; z-index:3; height:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:60px 20px 40px;
+  }
+  .hero-branding-main{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; margin-bottom:20px; animation:railsahayBrandIn .8s ease both;
+  }
+  .hero-logo {
+    width: 130px; height: 130px; padding: 18px; display: block; object-fit: contain;
+    border-radius: 50%;
+    background: linear-gradient(145deg, rgba(5, 8, 15, 0.70), rgba(2, 4, 8, 0.50));
+    border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55), 0 3px 10px rgba(0, 0, 0, 0.30), inset 0 1px 2px rgba(255, 255, 255, 0.28), inset 0 -2px 5px rgba(0, 0, 0, 0.24);
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.38)); transition: all 0.35s ease;
+  }
+  .hero-branding-main:hover .hero-logo {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.60), 0 4px 12px rgba(0, 0, 0, 0.32), inset 0 1px 3px rgba(255, 255, 255, 0.34), inset 0 -2px 6px rgba(0, 0, 0, 0.28);
+    filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.45));
+  }
+  .hero-branding-name {
+    font-family: 'Space Grotesk', sans-serif; font-size: 46px; font-weight: 700;
+    letter-spacing: -2px; line-height: 1; color: #fff; margin-top: 10px;
+  }
+  .hero-branding-name .outline-word{
+    color:transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.92); text-shadow:none;
+  }
+  .hero-branding-tagline {
+    margin-top: 12px; font-family: 'Manrope', sans-serif; font-size: 14px;
+    font-weight: 600; letter-spacing: 1.8px; color: rgba(255,255,255,.90);
+  }
+  .hero-actions{ display:flex; gap:11px; flex-wrap:wrap; justify-content:center; align-items:center; }
+  .btn-primary, .btn-secondary{
+    display:inline-flex; align-items:center; gap:8px; padding:12px 21px;
+    border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; transition: all 0.25s ease;
+  }
+  .btn-primary{ background:#155eef; color:#fff; border:none; box-shadow: 0 8px 20px rgba(21,94,239,.28); }
+  .btn-primary:hover { background: #0d4fd7; transform: translateY(-2px); }
+  .btn-secondary{ background: #ffffff; color: #155eef; border: 1px solid #d0d9e8; }
+  .btn-secondary:hover { background: #f4f7fc; border-color: #155eef; transform: translateY(-2px); }
+
+  .hero-controls{
+    position:absolute; z-index:5; left:0; right:0; bottom:16px;
+    display:flex; justify-content:center; align-items:center; gap:14px;
+  }
+  .hero-dots{ display:flex; gap:6px; }
+  .hero-dot{ width:7px; height:7px; padding:0; border:0; border-radius:50%; background:rgba(255,255,255,.45); cursor:pointer; transition:.3s; }
+  .hero-dot.active{ width:25px; border-radius:5px; background:#f59e0b; }
+  .hero-arrow{
+    width:30px; height:30px; display:flex; align-items:center; justify-content:center;
+    padding:0; color:#fff; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.25);
+    border-radius:50%; cursor:pointer; backdrop-filter:blur(8px);
+  }
+
+  /* Logout Button */
+  #logout-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #fff;
+      background: #991b1b;
+      border: 1px solid #7f1d1d;
+      padding: 12px 17px;
+      border-radius: 8px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(127, 29, 29, 0.25);
+      transition: all 0.25s ease;
+  }
+  #logout-btn i { color: #fecaca; font-size: 11px; }
+  #logout-btn:hover {
+      background: #7f1d1d;
+      border-color: #991b1b;
+      box-shadow: 0 8px 22px rgba(127, 29, 29, 0.35);
+      transform: translateY(-2px);
+  }
+
+  /* Stats Section */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:32px 0;}
+  .stat-card{background:#f4f7fb;border:1px solid #e1e6ee;border-radius:8px;padding:18px 16px;}
+  .stat-card .num{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:3px;}
+  .stat-card .label{font-size:11.5px;color:var(--sub);font-weight:500;}
+  .stat-card .badge{display:inline-block;margin-top:8px;background:#fff;border:1px solid #dce3ed;color:var(--blue-dark);font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;}
+
+  /* Services Grid */
+  .services{padding:8px 0 40px;}
+  .section-sub{font-size:12.5px;color:var(--sub);margin-bottom:22px;}
+  .service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .service-card{background: #ffffff;border: 1px solid #dfe4eb;border-radius: 8px;padding:18px;transition:all .2s;cursor:pointer;}
+  .service-card:hover{box-shadow:0 7px 18px rgba(5, 8, 15, .07); transform:translateY(-2px);}
+  .service-icon{width:40px;height:40px;border-radius:7px;background:var(--blue-light);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:12px;}
+  .service-card.urgent .service-icon{background:#fee2e2;color:#dc2626;}
+  .service-card h3{font-size:13.5px;font-weight:700;margin-bottom:5px;}
+  .service-card p{font-size:12px;color:var(--sub);line-height:1.5;}
+
+  /* How It Works Section — Mobile-Aligned Icons */
+  .rail-palette { padding: 42px 0 64px; border-top: 1px solid #e6e9ee; }
+  .rail-palette-eyebrow { color: #155eef; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom:7px;}
+  .how-it-works{ margin-top:10px; width:100%; }
+  .hiw-steps{ display:flex; align-items:flex-start; width:100%; }
+  .hiw-step{ 
+    flex:1; 
+    min-width:0; 
+    text-align:center; 
+    padding:0 10px; 
+    display:flex; 
+    flex-direction:column; 
+    align-items:center; 
+  }
+  .hiw-connector{ flex:0 0 34px; height:2px; margin-top:34px; background: repeating-linear-gradient(90deg, #c7d2e8 0 6px, transparent 6px 12px); }
+  .hiw-icon{ 
+    width:64px; 
+    height:64px; 
+    border-radius:50%; 
+    display:flex; 
+    align-items:center; 
+    justify-content:center; 
+    font-size:24px; 
+    color:#fff; 
+    margin:0 auto 12px; 
+    box-shadow: 0 10px 22px -8px rgba(15,23,42,.30); 
+    flex-shrink:0; 
+  }
+  .hiw-1{ background:linear-gradient(135deg,#155eef,#3b82f6); }
+  .hiw-2{ background:linear-gradient(135deg,#f59e0b,#fbbf24); }
+  .hiw-3{ background:linear-gradient(135deg,#0d9488,#2dd4bf); }
+  .hiw-4{ background:linear-gradient(135deg,#16a34a,#4ade80); }
+  .hiw-num{ font-size:10px; font-weight:800; color:#9aa5b5; letter-spacing:1px; margin-bottom:6px; }
+  .hiw-step h3{ font-size:13.5px; font-weight:700; color:#172033; margin-bottom:6px; }
+  .hiw-step p{ font-size:11.5px; color:#5b6472; line-height:1.5; }
+
+  /* Track View UI */
+  .track-card {
+      background: white; padding: 24px; border-radius: var(--radius-card);
+      box-shadow: var(--shadow-infographic); border: 1px solid #e2e8f0; margin-bottom: 20px;
+  }
+  .status-timeline {
+      background: white; padding: 24px; border-radius: var(--radius-card);
+      box-shadow: var(--shadow-infographic); border: 1px solid #e2e8f0;
+  }
+  .timeline-item { display: flex; gap: 15px; position: relative; padding-bottom: 22px; }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-item:not(:last-child)::after {
+      content: ''; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; background: #e2e8f0;
+  }
+  .timeline-icon {
+      width: 32px; height: 32px; border-radius: 50%; background: #f1f5f9; color: #94a3b8;
+      display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; z-index: 1;
+  }
+  .timeline-item.completed .timeline-icon { background: #dcfce7; color: #16a34a; }
+  .timeline-item.active .timeline-icon { background: #e0f2fe; color: #0284c7; }
+  .timeline-content h4 { font-size: 13px; font-weight: 800; color: var(--navy); }
+  .timeline-content p { font-size: 11px; color: var(--sub); margin-top: 2px; }
+
+  /* Modal Form Sheet */
+  .modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(5, 8, 15, 0.75); backdrop-filter: blur(6px);
+      justify-content: center; align-items: flex-end; z-index: 1000;
+  }
+  .modal-content {
+      background: white; padding: 24px; border-radius: var(--radius-card) var(--radius-card) 0 0;
+      width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; position: relative;
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .close-btn { position: absolute; top: 18px; right: 18px; font-size: 20px; cursor: pointer; color: #94a3b8; }
+  .form-title {
+      font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 16px;
+      border-bottom: 2px solid #f1f5f9; padding-bottom: 12px; padding-right: 30px; text-transform: uppercase;
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 11px; font-weight: 800; margin-bottom: 6px; color: var(--sub); text-transform: uppercase; }
+  .form-group input, .form-group textarea {
+      width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; outline: none; transition: all 0.2s;
+  }
+  .form-group input:focus, .form-group textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(21, 94, 239, 0.15); }
+  .form-row { display: flex; flex-direction: column; gap: 0; }
+  .submit-btn {
+      background: var(--navy); color: white; border: none; padding: 14px; border-radius: 10px;
+      font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;
+      width: 100%; cursor: pointer; margin-top: 10px; transition: background 0.2s;
+  }
+  .submit-btn:hover { background: var(--blue-dark); }
+
+  /* Background Blobs */
+body{
+  position:relative;
+  overflow-x:hidden;
+}
+
+.bg-blob{
+  position:fixed;
+  border-radius:50%;
+  filter:blur(85px);
+  z-index:0;
+  pointer-events:none;
+  display:block;
+  opacity:.95;
+  mix-blend-mode:multiply;
+}
+
+
+
+.bg-blob-2{
+  width:400px;
+  height:400px;
+  top:250px;
+  right:-170px;
+  background:radial-gradient(
+    circle,
+    rgba(0, 252, 38, 0.688) 0%,
+    rgba(50, 202, 0, 0.205) 70%,
+    transparent 52%
+  );
+}
+
+.bg-blob-3{
+  width:500px;
+  height:500px;
+  bottom:80px;
+  left:-200px;
+  background:radial-gradient(
+    circle,
+    rgba(176, 130, 13, 0.406) 0%,
+    rgba(255, 130, 13, 0.57) 42%,
+    transparent 72%
+  );
+}
+
+.bg-blob-4{
+  width:390px;
+  height:390px;
+  bottom:-150px;
+  right:40px;
+  background:radial-gradient(
+    circle,
+    rgba(6, 181, 212, 0.908) 0%,
+    rgba(56, 191, 248, 0.817) 42%,
+    transparent 72%
+  );
+}
+
+  @media (min-width: 640px) {
+      .modal { align-items: center; }
+      .modal-content { border-radius: var(--radius-card); padding: 28px; }
+      .form-row { flex-direction: row; gap: 12px; }
+  }
+
+  /* Responsive Media Queries */
+  @media (max-width:760px){
+      .stats, .service-grid{ grid-template-columns:1fr; }
+      .hero{ aspect-ratio: auto; height: 500px; }
+      .hero-content{ padding: 40px 15px 30px; }
+      .hero-logo{ width:68px; height:68px; padding:10px; }
+      .hero-branding-name{ font-size:32px; }
+      .hero-branding-tagline{ font-size:11px; }
+      
+      /* Mobile Fixes for How It Works Section */
+      .hiw-steps{ 
+        flex-direction:column; 
+        gap: 28px; 
+        align-items: center; 
+      }
+      .hiw-connector{ display:none; }
+      .hiw-step{ 
+        width: 100%; 
+        max-width: 320px; 
+        padding: 0; 
+      }
+  }
+  /* =========================
+   MOBILE — INDIAN TRICOLOR BLOBS
+   ========================= */
+
+@media (max-width:760px){
+
+  .bg-blob{
+    filter: blur(45px);
+    opacity: .82;
+    mix-blend-mode: multiply;
+  }
+
+  /* 🟧 SAFFRON — Top Left */
+  .bg-blob-1{
+    width:280px;
+    height:280px;
+    top:-100px;
+    left:-100px;
+
+    background:radial-gradient(
+      circle,
+      rgba(255,153,51,.52) 0%,
+      rgba(255,166,77,.30) 38%,
+      rgba(255,193,120,.12) 58%,
+      transparent 76%
+    );
+  }
+
+  /* 🔵 BLUE — Right Middle
+     Keeps RailSahay's brand identity */
+  .bg-blob-2{
+    width:250px;
+    height:250px;
+    top:380px;
+    right:-120px;
+
+    background:radial-gradient(
+      circle,
+      rgba(21,94,239,.38) 0%,
+      rgba(59,130,246,.23) 40%,
+      rgba(96,165,250,.08) 60%,
+      transparent 76%
+    );
+  }
+
+  /* 🟩 GREEN — Bottom Left */
+  .bg-blob-3{
+    width:300px;
+    height:300px;
+    bottom:280px;
+    left:-150px;
+
+    background:radial-gradient(
+      circle,
+      rgba(19,136,8,.46) 0%,
+      rgba(34,197,94,.27) 40%,
+      rgba(74,222,128,.09) 60%,
+      transparent 76%
+    );
+  }
+
+  /* 🟧 + 🟩 — Bottom Right */
+  .bg-blob-4{
+    width:270px;
+    height:270px;
+    bottom:-90px;
+    right:-90px;
+
+    background:radial-gradient(
+      circle,
+      rgba(255,153,51,.28) 0%,
+      rgba(34,197,94,.23) 42%,
+      rgba(56,189,248,.08) 62%,
+      transparent 76%
+    );
+  }
+}
+
+</style>
+
+</head>
+<body>
+  <div class="bg-blob bg-blob-1"></div>
+  <div class="bg-blob bg-blob-2"></div>
+  <div class="bg-blob bg-blob-3"></div>
+  <div class="bg-blob bg-blob-4"></div>
+
+
+
+  <!-- MAIN LANDING VIEW -->
+  <div id="landing-view" class="view-section active">
+      <section class="hero">
+          <div class="hero-slides">
+            <div class="hero-slide active" style="background-image:url('/static/hero1.jpg');"></div>
+            <div class="hero-slide" style="background-image:url('/static/hero2.jpg');"></div>
+            <div class="hero-slide" style="background-image:url('/static/hero4.jpg');"></div>
+            <div class="hero-slide" style="background-image:url('/static/hero5.webp');"></div>
+          </div>
+          <div class="hero-overlay"></div>
+
+
+
+          <div class="hero-content">
+            <div class="hero-branding-main">
+              <img src="/static/rs.png" alt="RailSahay" class="hero-logo">
+              <div class="hero-branding-name">
+                <span>RailSahay</span>
+              </div>
+              <div class="hero-branding-tagline">
+                Where Passengers Feel Connected
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <button class="btn-primary" onclick="openModal('General Issue Report')">
+                <i class="fa-solid fa-triangle-exclamation"></i> Report an Issue
+              </button>
+<!-- Put inside .hero-brand -->
+ <a href="/logout">
+<button class="btn-primary" id="logout-btn">
+  <i class="fa-solid fa-right-from-bracket"></i>
+  Logout
+</button>
+</a>
+
+            </div>
+            
+          </div>
+
+          <div class="hero-controls">
+            <button class="hero-arrow hero-prev" onclick="previousSlide()" aria-label="Previous image"><i class="fa-solid fa-chevron-left"></i></button>
+            <div class="hero-dots">
+              <button class="hero-dot active" onclick="showSlide(0)"></button>
+              <button class="hero-dot" onclick="showSlide(1)"></button>
+              <button class="hero-dot" onclick="showSlide(2)"></button>
+              <button class="hero-dot" onclick="showSlide(3)"></button>
+            </div>
+            <button class="hero-arrow hero-next" onclick="nextSlide()" aria-label="Next image"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+      </section>
+
+      <div class="wrap">
+          <div class="stats">
+            <div class="stat-card">
+              <div class="num">45.02 Lakhs</div>
+              <div class="label">General Complaints Resolved</div>
+              <div class="badge">93.3% Resolved</div>
+            </div>
+            <div class="stat-card">
+              <div class="num">205.8 Lakhs</div>
+              <div class="label">Seat Occupation Issues</div>
+              <div class="badge">97.9% Action Taken</div>
+            </div>
+            <div class="stat-card">
+              <div class="num">8.20 Lakhs</div>
+              <div class="label">Railway Assistance Cases</div>
+              <div class="badge">97.3% Resolved</div>
+            </div>
+          </div>
+
+          <div class="services" id="services">
+            <section class="rail-palette">
+              <div class="how-it-works">
+                <div class="rail-palette-eyebrow">HOW IT WORKS</div>
+                <h2 style="color:#172033;font-size:20px;font-weight:700;margin:6px 0 22px;">From report to recovery in 4 steps</h2>
+                <div class="hiw-steps">
+                  <div class="hiw-step">
+                    <div class="hiw-icon hiw-1"><i class="fa-solid fa-file-circle-plus"></i></div>
+                    <div class="hiw-num">STEP 01</div>
+                    <h3>Submit your report</h3>
+                    <p>You submit your report to RailSahay.</p>
+                  </div>
+                  <div class="hiw-connector"></div>
+                  <div class="hiw-step">
+                    <div class="hiw-icon hiw-2"><i class="fa-solid fa-train-subway"></i></div>
+                    <div class="hiw-num">STEP 02</div>
+                    <h3>Train is tracked</h3>
+                    <p>RailSahay tracks the train's next station and alerts RPF officers.</p>
+                  </div>
+                  <div class="hiw-connector"></div>
+                  <div class="hiw-step">
+                    <div class="hiw-icon hiw-3"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    <div class="hiw-num">STEP 03</div>
+                    <h3>Officers search the train</h3>
+                    <p>Officers search for your belonging in the train.</p>
+                  </div>
+                  <div class="hiw-connector"></div>
+                  <div class="hiw-step">
+                    <div class="hiw-icon hiw-4"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="hiw-num">STEP 04</div>
+                    <h3>Collect once verified</h3>
+                    <p>Collect from the RPF station once it's verified as yours.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="section-sub">Everything you need, in one place</div>
+            <div class="service-grid">
+              <div class="service-card urgent">
+                <div class="service-icon"><i class="fa-solid fa-kit-medical"></i></div>
+                <h3>Medical aid or emergency</h3>
+                <p>Contact 139 for immediate emergency assistance on board.</p>
+              </div>
+              <div class="service-card" onclick="openModal('Lost / Stolen Luggage')">
+                <div class="service-icon"><i class="fa-solid fa-suitcase-rolling"></i></div>
+                <h3>Lost luggage</h3>
+                <p>File an incident report for forgotten belongings in train.</p>
+              </div>
+
+            </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- TRACKING VIEW -->
+  <div id="track-view" class="wrap view-section" style="margin-top: 20px;">
+      <div class="rail-palette-eyebrow"><i class="fa-solid fa-magnifying-glass"></i> Incident Status Tracking</div>
+
+      <div class="track-card">
+          <div class="form-group">
+              <label>Reference ID / PNR Number</label>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <input type="text" id="trackInput" placeholder="e.g. REF849201 or 10-digit PNR" value="REF849201" style="flex:1;">
+                  <button type="button" class="submit-btn" style="margin:0; width:auto; padding: 0 24px;" onclick="fetchStatus()">Check Status</button>
+              </div>
+          </div>
+      </div>
+
+      <div class="status-timeline" id="statusResult">
+          <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                  <h3 style="font-size: 14px; font-weight:800;">Unauthorized Seat Occupation</h3>
+                  <p style="font-size: 11px; color:var(--sub);">Ref ID: <strong>REF849201</strong> | PNR: <strong>8219402910</strong></p>
+              </div>
+              <span style="font-size: 10px; font-weight:800; color: var(--blue); background: #e0f2fe; padding: 4px 10px; border-radius: 999px;">IN PROGRESS</span>
+          </div>
+
+          <div class="timeline-item completed">
+              <div class="timeline-icon"><i class="fa-solid fa-check"></i></div>
+              <div class="timeline-content">
+                  <h4>Complaint Registered</h4>
+                  <p>01 Aug 2026, 06:15 PM - Received via Citizen Portal</p>
+              </div>
+          </div>
+
+          <div class="timeline-item completed">
+              <div class="timeline-icon"><i class="fa-solid fa-check"></i></div>
+              <div class="timeline-content">
+                  <h4>Assigned to On-Duty Squad</h4>
+                  <p>01 Aug 2026, 06:22 PM - Dispatched to Coach TTE/RPSF</p>
+              </div>
+          </div>
+
+          <div class="timeline-item active">
+              <div class="timeline-icon"><i class="fa-solid fa-spinner fa-spin"></i></div>
+              <div class="timeline-content">
+                  <h4>Inspection at Station Stop</h4>
+                  <p>Staff inspecting coach at next scheduled halt</p>
+              </div>
+          </div>
+
+          <div class="timeline-item">
+              <div class="timeline-icon"><i class="fa-solid fa-circle"></i></div>
+              <div class="timeline-content">
+                  <h4>Resolution & Closure</h4>
+                  <p>Awaiting passenger verification</p>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- MODAL FORM -->
+  <div class="modal" id="reportModal">
+      <div class="modal-content">
+          <i class="fa-solid fa-xmark close-btn" onclick="closeModal()"></i>
+          <div class="form-title" id="modalTitle">Unauthorized Seat Occupation</div>
+          <form onsubmit="submitForm(event)">
+              <div class="form-row">
+                  <div class="form-group" style="flex:1;">
+                      <label>Full Name *</label>
+                      <input type="text" id="name" value="{{session.get('name')}}" required>
+                  </div>
+                  <div class="form-group" style="flex:1;">
+                      <label>mobile no. *</label>
+                      <input type="text" id="mob" required>
+                  </div>
+              </div>
+
+              <div class="form-row">
+                  <div class="form-group" style="flex:1;">
+                      <label>Train no. *</label>
+                      <input type="text" id="train_no" placeholder="e.g. 12107" required>
+                  </div>
+                  <div class="form-group" style="flex:1;">
+                      <label>Train Start Date *</label>
+                      <input type="date" id="date" required>
+                  </div>
+                  <div class="form-group" style="flex:1;">
+                      <label>coach/seat no. *</label>
+                      <input type="text" id="coach/seat" placeholder="e.g. B4/72" required>
+                  </div>
+              </div>
+
+              <div class="form-group">
+                  <label>Object name *</label>
+                  <input type="text" id="object" placeholder="eg Bag, Wallet" required>
+              </div>
+
+              <div class="form-group">
+                  <label>Issue Description *</label>
+                  <textarea id="description" rows="3" placeholder="Provide specific details..." required></textarea>
+              </div>
+
+              <div class="form-group">
+                  <label>Upload Reference Photo (Optional)</label>
+                  <label class="file-upload-box" for="item-image">
+                    <span class="upload-icon">📷</span>
+                    <span class="upload-text">Click to choose or capture photo</span>
+                    <span class="upload-hint">Supports PNG, JPG or WEBP (Max 5MB)</span>
+                    <span id="file-name" class="file-name-preview"></span>
+                    <input type="file" id="item-image" accept="image/*" onchange="showFileName(this)">
+                  </label>
+              </div>
+
+              <p style="font-size:11px; color:var(--sub); margin-bottom:10px;">Kindly wait until redirected.</p>
+              <button type="submit" class="submit-btn">Submit Official Report</button>
+          </form>
+      </div>
+  </div>
+
+  <script>
+      /* View Switcher Logic */
+      function switchView(viewName) {
+          const landingView = document.getElementById('landing-view');
+          const trackView = document.getElementById('track-view');
+          const navPassenger = document.getElementById('nav-passenger');
+          const navTrack = document.getElementById('nav-track');
+
+          if (viewName === 'track') {
+              landingView.classList.remove('active');
+              trackView.classList.add('active');
+              if (navPassenger) navPassenger.classList.remove('active');
+              if (navTrack) navTrack.classList.add('active');
+          } else {
+              trackView.classList.remove('active');
+              landingView.classList.add('active');
+              if (navTrack) navTrack.classList.remove('active');
+              if (navPassenger) navPassenger.classList.add('active');
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* Modal Handlers */
+      function openModal(serviceName) {
+          document.getElementById('modalTitle').innerText = serviceName;
+          document.getElementById('reportModal').style.display = 'flex';
+      }
+
+      function closeModal() {
+          document.getElementById('reportModal').style.display = 'none';
+      }
+
+      function showFileName(input) {
+          const fileNameElem = document.getElementById('file-name');
+          if (input.files && input.files[0]) {
+              fileNameElem.innerText = input.files[0].name;
+          }
+      }
+
+      /* Form Submission Handler */
+      async function submitForm(event) {
+          event.preventDefault();
+
+          const data = {
+              title: document.getElementById('modalTitle').innerText,
+              name: document.getElementById('name').value,
+              mobile: document.getElementById('mob').value,
+              train_no: document.getElementById('train_no').value,
+              train_start_date: document.getElementById('date').value,
+              coach_seat: document.getElementById('coach/seat').value,
+              object: document.getElementById('object').value,
+              description: document.getElementById('description').value
+          };
+
+          try {
+              const response = await fetch('/submit-report', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(data)
+              });
+
+              const result = await response.json();
+
+              if (response.ok && result.success) {
+                  window.location.href = "/loading?report_id=" + result.report_id;
+                  return;
+              }
+
+              alert(result.message || "Report submission failed.");
+          } catch (error) {
+              console.error("Submission error:", error);
+              alert("Report submission failed!");
+          }
+      }
+
+      function fetchStatus() {
+          const inputVal = document.getElementById('trackInput').value;
+          if (!inputVal) {
+              alert('Please enter a Reference ID or PNR');
+              return;
+          }
+          document.getElementById('statusResult').style.display = 'block';
+      }
+
+      /* Hero Carousel Controller */
+      const slides = document.querySelectorAll('.hero-slide');
+      const dots = document.querySelectorAll('.hero-dot');
+      let idx = 0;
+      let slideTimer;
+
+      function showSlide(index){
+        slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+        idx = index;
+      }
+
+      function nextSlide(){
+        idx = (idx + 1) % slides.length;
+        showSlide(idx);
+      }
+
+      function previousSlide(){
+        idx = (idx - 1 + slides.length) % slides.length;
+        showSlide(idx);
+      }
+
+      function startTimer() {
+        slideTimer = setInterval(nextSlide, 5000);
+      }
+
+      window.onclick = function(event) {
+          const modal = document.getElementById('reportModal');
+          if (event.target === modal) {
+              closeModal();
+          }
+      };
+
+      startTimer();
+  </script>
+</body>
+</html>

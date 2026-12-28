@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px;
+            background: #0f172a;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #e5e7eb;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        /* HEADER */
+
+        .header {
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 32px;
+            color: #f8fafc;
+        }
+
+        .header p {
+            margin-top: 8px;
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        /* SECTIONS */
+
+        .section {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .section-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            background: linear-gradient(
+                90deg,
+                #1e293b,
+                #202a44
+            );
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 19px;
+            color: #f8fafc;
+        }
+
+        /* COUNT BADGE */
+
+        .count {
+            background: #312e81;
+            color: #c7d2fe;
+            border: 1px solid #4338ca;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* TABLE */
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th {
+            background: #172033;
+            color: #94a3b8;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            font-weight: 600;
+            text-align: left;
+            padding: 14px 18px;
+            border-bottom: 1px solid #334155;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 18px;
+            border-bottom: 1px solid #293548;
+            font-size: 14px;
+            color: #cbd5e1;
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: #26334a;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* TEXT STYLES */
+
+        .id {
+            color: #818cf8;
+            font-weight: 600;
+        }
+
+        .name {
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .email {
+            color: #93c5fd;
+        }
+
+        .description {
+            max-width: 300px;
+            white-space: normal;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        /* STATUS */
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #064e3b;
+            color: #6ee7b7;
+            border: 1px solid #047857;
+        }
+
+        .status-inactive {
+            background: #4c0519;
+            color: #fda4af;
+            border: 1px solid #9f1239;
+        }
+
+        /* EMPTY */
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        /* SCROLLBAR */
+
+        ::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6366f1;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 768px) {
+
+            body {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+            .section-header {
+                padding: 16px;
+            }
+
+            th,
+            td {
+                padding: 12px 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+        <h1>Database Dashboard</h1>
+        <p>View users, officers, administrators and reports.</p>
+    </div>
+
+
+    <!-- USER TABLE -->
+
+    <div class="section">
+
+        <div class="section-header">
+            <h2>Users</h2>
+            <span class="count">{{ users|length }} users</span>
+        </div>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>Password</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for user in users %}
+
+                    <tr>
+                        <td class="id">#{{ user.id }}</td>
+                        <td class="name">{{ user.name }}</td>
+                        <td class="email">{{ user.email }}</td>
+                        <td>{{ user.mobile }}</td>
+                        <td>{{ user.password }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No users found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- OFFICER TABLE -->
+
+    <div class="section">
+
+        <div class="section-header">
+            <h2>Officers</h2>
+            <span class="count">{{ officers|length }} officers</span>
+        </div>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Mobile</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Password</th>
+                        <th>Station</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for officer in officers %}
+
+                    <tr>
+                        <td class="id">#{{ officer.id }}</td>
+                        <td class="name">{{ officer.name }}</td>
+                        <td>{{ officer.mobile }}</td>
+                        <td class="email">{{ officer.email }}</td>
+
+                        <td>
+                            {% if officer.status == "Active" %}
+
+                            <span class="status status-active">
+                                Active
+                            </span>
+
+                            {% else %}
+
+                            <span class="status status-inactive">
+                                {{ officer.status }}
+                            </span>
+
+                            {% endif %}
+                        </td>
+
+                        <td>{{ officer.password }}</td>
+                        <td>{{ officer.station }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="empty">
+                            No officers found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- ADMIN TABLE -->
+
+    <div class="section">
+
+        <div class="section-header">
+            <h2>Administrators</h2>
+            <span class="count">{{ admins|length }} admins</span>
+        </div>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email</th>
+                        <th>Password</th>
+                        <th>Station</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for admin in admins %}
+
+                    <tr>
+                        <td class="id">#{{ admin.id }}</td>
+                        <td class="email">{{ admin.email }}</td>
+                        <td>{{ admin.password }}</td>
+                        <td>{{ admin.station }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="4" class="empty">
+                            No administrators found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- REPORTS TABLE -->
+
+    <div class="section">
+
+        <div class="section-header">
+            <h2>Reports</h2>
+            <span class="count">{{ reports|length }} reports</span>
+        </div>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User ID</th>
+                        <th>Object</th>
+                        <th>Description</th>
+                        <th>Train Number</th>
+                        <th>Train Start Date</th>
+                        <th>Coach / Seat</th>
+                        <th>Officer ID</th>
+                        <th>Station</th>
+                        <th>Submission Date</th>
+                        <th>Closed Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for report in reports %}
+
+                    <tr>
+
+                        <td class="id">
+                            #{{ report.id }}
+                        </td>
+
+                        <td>
+                            {{ report.user_id }}
+                        </td>
+
+                        <td class="name">
+                            {{ report.object }}
+                        </td>
+
+                        <td class="description">
+                            {{ report.description }}
+                        </td>
+
+                        <td>
+                            {{ report.train_number }}
+                        </td>
+
+                        <td>
+                            {{ report.train_start_date }}
+                        </td>
+
+                        <td>
+                            {{ report.coach_seat }}
+                        </td>
+
+                        <td>
+                            {{ report.officer_id }}
+                        </td>
+                        <td>
+                            {{ report.station }}
+                        </td>
+                        <td>
+                            {{ report.submission_date }}
+                        </td>
+
+                        <td>
+
+                            {% if report.closed_date %}
+
+                                {{ report.closed_date }}
+
+                            {% else %}
+
+                                <span class="status status-active">
+                                    Open
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="10" class="empty">
+                            No reports found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+            <!-- SELENIUM LOG TABLE -->
+
+    <div class="section">
+
+        <div class="section-header">
+            <h2>Selenium Logs</h2>
+            <span class="count">
+                {{ selenium_logs|length }} logs
+            </span>
+        </div>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Report ID</th>
+                        <th>Train Number</th>
+                        <th>Train Start Date</th>
+                        <th>Next Station</th>
+                        <th>Status</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for log in selenium_logs %}
+
+                    <tr>
+
+                        <td class="id">
+                            #{{ log.id }}
+                        </td>
+
+                        <td>
+                            {{ log.report_id }}
+                        </td>
+
+                        <td>
+                            {{ log.train_number }}
+                        </td>
+
+                        <td>
+                            {{ log.train_start_date }}
+                        </td>
+
+                        <td class="name">
+                            {{ log.next_station or "Not found" }}
+                        </td>
+
+                        <td>
+
+                            {% if log.status == "success" %}
+
+                                <span class="status status-active">
+                                    Success
+                                </span>
+
+                            {% elif log.status == "failed" %}
+
+                                <span class="status status-inactive">
+                                    Failed
+                                </span>
+
+                            {% else %}
+
+                                <span class="status status-inactive">
+                                    {{ log.status }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ log.created_at }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="empty">
+                            No Selenium logs found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,83 @@
+{% extends '/admin/base.html' %}
+
+{% block content %}
+
+<div class="officers-page">
+
+    <h1 class="dashboard-title">
+        {{station.title()}} Station Officer's Data
+    </h1>
+
+    <div class="group-heading">
+        Officer Records
+    </div>
+
+    <div class="officers-block-grid">
+
+    {% for officer in data.officers %}
+
+        <div class="premium-card">
+
+            <div class="card-meta-id">
+                # ID {{ officer.id }}
+            </div>
+
+            <div class="card-main-title">
+                {{ officer.name.title() }}
+            </div>
+
+            {% if officer.status == "Inactive" %}
+
+                <div class="card-sub-detail">
+                    OFFICER OFFLINE
+                </div>
+
+                <span class="neon-pill status-inactive">
+                    INACTIVE
+                </span>
+
+            {% elif officer.report_id %}
+
+                <div class="card-sub-detail">
+                    REPORTING<br>
+                    Train: {{ officer.train_number }}
+                </div>
+
+                <span class="neon-pill status-busy">
+                    BUSY
+                </span>
+
+            {% else %}
+
+                <div class="card-sub-detail">
+                    READY FOR ASSIGNMENT
+                </div>
+
+                <span class="neon-pill status-available">
+                    AVAILABLE
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <div class="premium-card">
+
+            <div class="card-main-title">
+                No Officers Found
+            </div>
+
+            <div class="card-sub-detail">
+                No officers are registered at {{ station }}.
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+</div>
+
+{% endblock %}

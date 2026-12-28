@@ -1,0 +1,72 @@
+{% extends '/admin/base.html' %}
+
+{% block content %}
+<div class="main-workspace">
+    <main>
+        <!-- Welcome Hero Section -->
+        <h1 class="dashboard-title">Good Day, Officer</h1>
+        
+        <div class="premium-card welcome-board" style="text-align: center; margin-bottom: 24px;">
+            <p style="font-size: 14px; margin-bottom: 8px;">Welcome to the RPF Administrative Portal.</p>
+            <p style="color: var(--text-secondary); font-size: 12px;">
+                Use the navigation menu to access departmental modules, manage information, and perform assigned administrative duties.
+            </p>
+            <p style="font-style: italic; margin-top: 16px; color: var(--brand-primary); font-size: 12px;">
+                "Efficiency in administration strengthens the force."
+            </p>
+        </div>
+
+        <!-- Section Heading -->
+        <div class="group-heading">Affiliated Organizations</div>
+
+        <!-- Logo Grid Card -->
+        <div class="premium-card logo-card-container">
+            <div class="portal-logos">
+                <img src="/static/rs2.png" alt="RailSahay Logo">
+                <img src="/static/ir.png" alt="Indian Railways Logo">
+                <img src="/static/rpf.png" alt="Railway Protection Force Logo">
+            </div>
+            <p class="affiliation-subtitle">
+                RailSahay in collaboration with Indian Railways and Railway Protection Force
+            </p>
+        </div>
+    </main>
+</div>
+
+<style>
+    .portal-logos {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 24px;
+        padding: 16px 0;
+        flex-wrap: wrap;
+    }
+
+    .portal-logos img {
+        height: 90px;
+        width: 90px;
+        object-fit: contain;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 8px;
+        border: 1px solid var(--border-card);
+        transition: transform 0.2s ease;
+    }
+
+    .portal-logos img:hover {
+        transform: scale(1.05);
+        border-color: var(--brand-primary);
+    }
+
+    .affiliation-subtitle {
+        text-align: center;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        margin-top: 12px;
+    }
+</style>
+{% endblock %}

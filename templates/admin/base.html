@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}
+            Thane Admin Terminal — Premium Dashboard
+        {% endblock %}
+    </title>
+
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================================
+         SIDEBAR
+    ========================================== -->
+
+    <aside id="mainNavigation">
+
+
+        <div class="sidebar-header">
+
+            <img
+                src="{{ url_for('static', filename='logo1.png') }}"
+                alt="logo"
+                height="80px"
+            >
+
+            <span class="brand-title">
+                {{session.get('station').title()}} Station RPF
+            </span>
+
+            <button
+                class="btn-close-sidebar"
+                onclick="toggleSidebarMenu(false)"
+            >
+                ✕
+            </button>
+
+        </div>
+
+
+        <div class="menu-label">
+            Main Menu
+        </div>
+
+
+        <!-- DASHBOARD -->
+
+        <a
+            href="{{ url_for('admin.dashboard') }}"
+            class="sidebar-link
+            {% if request.endpoint == 'admin.dashboard' %}
+                active
+            {% endif %}"
+        >
+            Dashboard
+        </a>
+
+
+        <!-- OFFICERS -->
+
+<a
+    href="{{ url_for('admin.officers') }}"
+    class="sidebar-link {% if request.path == '/admin/officers' %}active{% endif %}"
+>
+            Officers
+        </a>
+
+
+
+        <!-- =====================================
+             REPORTS
+        ====================================== -->
+
+        <div class="menu-label">
+            Reports Processing
+        </div>
+
+
+        <p class="sidebar-link">
+            Reports
+        </p>
+
+
+        <!-- ASSIGNED -->
+
+        <a
+            href="{{ url_for('admin.reports', status='assigned') }}"
+            class="sidebar-link sub-navigation
+            {% if request.endpoint == 'admin.reports'
+                  and request.args.get('status') == 'assigned' %}
+                active
+            {% endif %}"
+        >
+            → Assigned
+        </a>
+
+
+        <!-- UNASSIGNED -->
+
+        <a
+            href="{{ url_for('admin.reports', status='unassigned') }}"
+            class="sidebar-link sub-navigation
+            {% if request.endpoint == 'admin.reports'
+                  and request.args.get('status') == 'unassigned' %}
+                active
+            {% endif %}"
+        >
+            → Unassigned
+        </a>
+
+
+
+        <!-- =====================================
+             SYSTEM
+        ====================================== -->
+
+
+
+
+        <!-- LOGOUT -->
+
+        <a
+            href="{{ url_for('account.logout') }}"
+            class="sidebar-link logout-panel"
+        >
+            Logout
+        </a>
+
+
+    </aside>
+
+
+
+    <!-- =========================================
+         MAIN WORKSPACE
+    ========================================== -->
+
+    <div class="main-workspace">
+
+
+        <!-- HEADER -->
+
+        <header>
+
+
+            <button
+                class="btn-open-menu"
+                onclick="toggleSidebarMenu(true)"
+            >
+                ☰
+            </button>
+
+
+            <div class="header-actions">
+
+
+                <button
+                    class="theme-toggle-btn"
+                    onclick="handleThemeToggle()"
+                >
+
+                    <span id="themeIcon">
+                        ☀️
+                    </span>
+
+                    <span id="themeText">
+                        Light Mode
+                    </span>
+
+                </button>
+
+
+                <div class="user-badge">
+                    Admin System Node
+                </div>
+
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =========================================
+             PAGE CONTENT
+        ========================================== -->
+
+        <main>
+
+            {% block content %}
+
+            {% endblock %}
+
+        </main>
+
+
+    </div>
+
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+
+</body>
+
+</html>

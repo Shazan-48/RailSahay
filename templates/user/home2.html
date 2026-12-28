@@ -1,0 +1,905 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rail Sathi - Official Citizen Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Govt Theme Palette: Deep Navy & Gold / Clean Blue */
+            --govt-navy: #0f172a;
+            --govt-blue: #0284c7;
+            --govt-blue-dark: #0369a1;
+            --govt-gold: #f59e0b;
+            --accent-red: #dc2626;
+            --accent-green: #16a34a;
+            --page-bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --radius-card: 16px;
+            --radius-pill: 999px;
+            --shadow-infographic: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.03);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--page-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* Top Govt Tricolor / Branding Ribbon */
+
+        /* Top Header */
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--govt-blue), var(--govt-blue-dark));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+        }
+
+        .brand-text h1 {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .brand-text p {
+            font-size: 10px;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .govt-tag {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e2e8f0;
+        }
+
+        /* Navbar Navigation */
+
+        .container {
+            max-width: 1280px;
+            margin: 20px auto;
+            padding: 0 16px;
+        }
+
+        /* INFOGRAPHIC STATS SECTION */
+        .section-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--govt-blue-dark);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .infographic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-infographic);
+            border: 1px solid #e2e8f0;
+            position: relative;
+        }
+
+        .info-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .info-card-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-main);
+            text-transform: uppercase;
+        }
+
+        .info-badge {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: var(--radius-pill);
+            background: #e0f2fe;
+            color: var(--govt-blue-dark);
+        }
+
+        .info-stat-large {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .info-progress-bar {
+            height: 8px;
+            background: #f1f5f9;
+            border-radius: var(--radius-pill);
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .info-progress-fill {
+            height: 100%;
+            border-radius: var(--radius-pill);
+        }
+
+        .info-progress-fill.green { background: linear-gradient(90deg, #4ade80, #16a34a); width: 93.3%; }
+        .info-progress-fill.orange { background: linear-gradient(90deg, #fde047, #f59e0b); width: 97.9%; }
+        .info-progress-fill.blue { background: linear-gradient(90deg, #38bdf8, #0284c7); width: 97.3%; }
+
+        .info-subtext {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        /* CITIZEN SERVICES INFOGRAPHIC GRID */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .service-tile {
+            background: white;
+            border-radius: var(--radius-card);
+            padding: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            box-shadow: var(--shadow-infographic);
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .service-tile:hover {
+            transform: translateY(-4px);
+            border-color: var(--govt-blue);
+            box-shadow: 0 16px 30px -8px rgba(2, 132, 199, 0.15);
+        }
+
+        /* Emergency Highlight Style */
+        .service-tile.urgent {
+            border: 1.5px solid #fca5a5;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+        }
+
+        .tile-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #f0f9ff;
+            color: var(--govt-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .service-tile.urgent .tile-icon {
+            background: #fee2e2;
+            color: var(--accent-red);
+        }
+
+        .tile-body h3 {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            line-height: 1.3;
+        }
+
+        .tile-body p {
+            font-size: 11px;
+            color: var(--text-sub);
+            line-height: 1.4;
+        }
+
+        .tile-arrow {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            font-size: 12px;
+            color: var(--text-sub);
+            transition: color 0.2s;
+        }
+
+        .service-tile:hover .tile-arrow { color: var(--govt-blue); }
+
+        /* MODAL BOTTON SHEET */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: var(--radius-card) var(--radius-card) 0 0;
+            width: 100%;
+            max-width: 520px;
+            max-height: 88vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 18px; right: 18px;
+            font-size: 20px;
+            cursor: pointer;
+            color: #94a3b8;
+        }
+
+        .form-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 16px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 12px;
+            padding-right: 30px;
+            text-transform: uppercase;
+        }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: var(--text-sub);
+            text-transform: uppercase;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--govt-blue);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        .form-row { display: flex; flex-direction: column; gap: 0; }
+
+        .submit-btn {
+            background: var(--govt-navy);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .submit-btn:hover { background: var(--govt-blue-dark); }
+
+        /* TRACK VIEW */
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+        submit-btn:after{background-color: orangered;}
+        .track-card {
+            background: white;
+            padding: 24px;
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-infographic);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+
+        .status-timeline {
+            background: white;
+            padding: 24px;
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-infographic);
+            border: 1px solid #e2e8f0;
+        }
+
+        .timeline-item { display: flex; gap: 15px; position: relative; padding-bottom: 22px; }
+        .timeline-item:last-child { padding-bottom: 0; }
+        .timeline-item:not(:last-child)::after {
+            content: ''; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; background: #e2e8f0;
+        }
+
+        .timeline-icon {
+            width: 32px; height: 32px; border-radius: 50%; background: #f1f5f9; color: #94a3b8;
+            display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; z-index: 1;
+        }
+
+        .timeline-item.completed .timeline-icon { background: #dcfce7; color: var(--accent-green); }
+        .timeline-item.active .timeline-icon { background: #e0f2fe; color: var(--govt-blue); }
+
+        .timeline-content h4 { font-size: 13px; font-weight: 800; color: var(--text-main); }
+        .timeline-content p { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+
+        @media (min-width: 640px) {
+            .modal { align-items: center; }
+            .modal-content { border-radius: var(--radius-card); padding: 28px; }
+            .form-row { flex-direction: row; gap: 12px; }
+        }
+    
+/* --- Option 2: Glassmorphism Navbar --- */
+.brand-header {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand-title h2 {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin: 0;
+}
+
+.brand-title p {
+    font-size: 10px;
+    color: #94a3b8;
+    margin: 2px 0 0 0;
+    letter-spacing: 0.5px;
+}
+
+.navbar-wrapper {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 4px 20px -5px rgba(15, 23, 42, 0.05);
+}
+
+.navbar {
+    padding: 10px 16px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+}
+
+.navbar::-webkit-scrollbar {
+    display: none;
+}
+
+.nav-btn {
+    background: rgba(241, 245, 249, 0.8);
+    color: #334155;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 11px;
+    border: 1px solid rgba(203, 213, 225, 0.6);
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s ease-in-out;
+}
+
+.nav-btn:hover {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #94a3b8;
+    transform: translateY(-1px);
+}
+
+.nav-btn.active {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+}
+</style>
+</head>
+<body>
+
+    <div class="brand-header">
+        <div class="brand-title">
+            <img src="/static/rs2.png" alt="logo" height="50px" style="border-radius: 20px;background-color: #fde800;padding: 2px;">
+            <div class="brand-text">
+                <h1>RailSahay</h1>
+                <p>Ministry of Railways • Official Passenger Portal</p>
+            </div>
+        </div>
+        <div class="govt-tag"><i class="fa-solid fa-shield-halved"></i> {{session.get('email')}}</div>
+    </div>
+
+    <div class="navbar-wrapper">
+        <div class="navbar">
+            <button class="nav-btn active" id="nav-passenger" onclick="switchView('landing')"><i class="fa-solid fa-grid-2"></i> Citizen Services</button>
+
+        </div>
+    </div>
+
+    <!-- MAIN LANDING VIEW -->
+    <div id="landing-view" class="container view-section active">
+        
+        <div class="section-label"><i class="fa-solid fa-chart-pie"></i> Portal Resolution Performance (Infographics)</div>
+        
+        <!-- INFOGRAPHIC STATS GRID -->
+        <div class="infographic-grid">
+            <div class="info-card">
+                <div class="info-card-header">
+                    <span class="info-card-title">General Complaints</span>
+                    <span class="info-badge">93.3% Resolved</span>
+                </div>
+                <div class="info-stat-large">45.02 Lakhs</div>
+                <div class="info-progress-bar">
+                    <div class="info-progress-fill green"></div>
+                </div>
+                <div class="info-subtext">
+                    <span>Resolved: 45.02L</span>
+                    <span>Total Received: 48.21L</span>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-card-header">
+                    <span class="info-card-title">Seat Occupation Issues</span>
+                    <span class="info-badge">97.9% Action Taken</span>
+                </div>
+                <div class="info-stat-large">205.8 Lakhs</div>
+                <div class="info-progress-bar">
+                    <div class="info-progress-fill orange"></div>
+                </div>
+                <div class="info-subtext">
+                    <span>Action Taken: 205.8L</span>
+                    <span>Total Received: 210.1L</span>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-card-header">
+                    <span class="info-card-title">Railway Assistance</span>
+                    <span class="info-badge">97.3% Resolved</span>
+                </div>
+                <div class="info-stat-large">8.20 Lakhs</div>
+                <div class="info-progress-bar">
+                    <div class="info-progress-fill blue"></div>
+                </div>
+                <div class="info-subtext">
+                    <span>Resolved: 8.20L</span>
+                    <span>Total Inputs: 8.42L</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-label"><i class="fa-solid fa-hand-holding-hand"></i> Citizen Centric Services</div>
+
+        <!-- INFOGRAPHIC SERVICE TILES -->
+        <div class="services-grid">
+            <div class="service-tile urgent">
+                <div class="tile-icon"><i class="fa-solid fa-kit-medical"></i></div>
+                <div class="tile-body">
+                    <h3>Medical aid or emergency</h3>
+                    <h6>Contact 139 for Emergency</h5>
+                </div>
+                <i class="fa-solid fa-chevron-right tile-arrow"></i>
+            </div>
+
+    
+            <div class="service-tile" onclick="openModal('Lost / Stolen Luggage')">
+                <div class="tile-icon"><i class="fa-solid fa-suitcase-rolling"></i></div>
+                <div class="tile-body">
+                    <h3>Lost Luggage</h3>
+                    <p>File incident report for forgotten belongings in train.</p>
+                </div>
+                <i class="fa-solid fa-chevron-right tile-arrow"></i>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TRACKING VIEW -->
+    <div id="track-view" class="container view-section">
+        <div class="section-label"><i class="fa-solid fa-magnifying-glass"></i> Incident Status Tracking</div>
+
+        <div class="track-card">
+            <div class="form-group">
+                <label>Reference ID / PNR Number</label>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <input type="text" id="trackInput" placeholder="e.g. REF849201 or 10-digit PNR" value="REF849201" style="flex:1;">
+                    <button type="button" class="submit-btn" style="margin:0; width:auto; padding: 0 24px;" onclick="fetchStatus()">Check Status</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="status-timeline" id="statusResult">
+            <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <h3 style="font-size: 14px; font-weight:800;">Unauthorized Seat Occupation</h3>
+                    <p style="font-size: 11px; color:var(--text-sub);">Ref ID: <strong>REF849201</strong> | PNR: <strong>8219402910</strong></p>
+                </div>
+                <span style="font-size: 10px; font-weight:800; color: var(--govt-blue); background: #e0f2fe; padding: 4px 10px; border-radius: 999px;">IN PROGRESS</span>
+            </div>
+
+            <div class="timeline-item completed">
+                <div class="timeline-icon"><i class="fa-solid fa-check"></i></div>
+                <div class="timeline-content">
+                    <h4>Complaint Registered</h4>
+                    <p>01 Aug 2026, 06:15 PM - Received via Citizen Portal</p>
+                </div>
+            </div>
+
+            <div class="timeline-item completed">
+                <div class="timeline-icon"><i class="fa-solid fa-check"></i></div>
+                <div class="timeline-content">
+                    <h4>Assigned to On-Duty Squad</h4>
+                    <p>01 Aug 2026, 06:22 PM - Dispatched to Coach TTE/RPSF</p>
+                </div>
+            </div>
+
+            <div class="timeline-item active">
+                <div class="timeline-icon"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                <div class="timeline-content">
+                    <h4>Inspection at Station Stop</h4>
+                    <p>Staff inspecting coach at next scheduled halt</p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-icon"><i class="fa-solid fa-circle"></i></div>
+                <div class="timeline-content">
+                    <h4>Resolution &amp; Closure</h4>
+                    <p>Awaiting passenger verification</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FORM -->
+    <div class="modal" id="reportModal" style="display: none;">
+        <div class="modal-content">
+            <i class="fa-solid fa-xmark close-btn" onclick="closeModal()"></i>
+            <div class="form-title" id="modalTitle">Unauthorized Seat Occupation</div>
+            <form onsubmit="submitForm(event)">
+    <div class="form-row">
+        <div class="form-group" style="flex:1;">
+            <label>Full Name *</label>
+            <input
+                type="text"
+                id="name"
+                value="{{session.get('name')}}"
+                required
+            >
+        </div>
+
+        <div class="form-group" style="flex:1;">
+            <label>mobile no. *</label>
+            <input
+                type="text"
+                id="mob"
+                
+                required
+            >
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group" style="flex:1;">
+            <label>Train no. *</label>
+            <input
+                type="text"
+                id="train_no"
+                placeholder="e.g. 12107"
+                required
+            >
+        </div>
+        <div class="form-group" style="flex:1;">
+            <label>Train Start Date *</label>
+            <input
+                type="date"
+                id="date"
+                required
+            >
+        </div>
+
+        <div class="form-group" style="flex:1;">
+            <label>coach/seat no. *</label>
+            <input
+                type="text"
+                id="coach/seat"
+                placeholder="e.g. B4/72"
+                required
+            >
+        </div>
+    </div>
+
+
+   <div class="form-group">
+        <label>Object name *</label>
+        <input
+            type="text"
+            id="object"
+            placeholder="eg Bag, Wallet"
+            required
+        >
+    </div>
+    <div class="form-group">
+        <label>Issue Description *</label>
+        <textarea
+            id="description"
+            rows="3"
+            placeholder="Provide specific details..."
+            required
+        ></textarea>
+    </div>
+    <div class="form-group">
+            <label>Upload Reference Photo (Optional)</label>
+            <label class="file-upload-box" for="item-image">
+              <span class="upload-icon">📷</span>
+              <span class="upload-text">Click to choose or capture photo</span>
+              <span class="upload-hint">Supports PNG, JPG or WEBP (Max 5MB)</span>
+              <span id="file-name" class="file-name-preview"></span>
+              <input type="file" id="item-image" accept="image/*" onchange="showFileName(this)">
+            </label>
+    </div>
+    Kindly Wait until a popup appears
+    <button type="submit" class="submit-btn">
+        Submit Official Report
+    </button>
+</form>
+        </div>
+    </div>
+
+    <script>
+        function openModal(serviceName) {
+            document.getElementById('modalTitle').innerText = serviceName;
+            document.getElementById('reportModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('reportModal').style.display = 'none';
+        }
+
+async function submitForm(event) {
+
+    event.preventDefault();
+
+
+    const data = {
+
+        title:
+            document.getElementById(
+                'modalTitle'
+            ).innerText,
+
+        name:
+            document.getElementById(
+                'name'
+            ).value,
+
+        mobile:
+            document.getElementById(
+                'mob'
+            ).value,
+
+        train_no:
+            document.getElementById(
+                'train_no'
+            ).value,
+
+        train_start_date:
+            document.getElementById(
+                'date'
+            ).value,
+
+        coach_seat:
+            document.getElementById(
+                'coach/seat'
+            ).value,
+
+        object:
+            document.getElementById(
+                'object'
+            ).value,
+
+        description:
+            document.getElementById(
+                'description'
+            ).value
+    };
+
+
+    console.log(
+        "Sending:",
+        data
+    );
+
+
+    try {
+
+        const response =
+            await fetch(
+                '/submit-report',
+                {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type':
+                            'application/json'
+                    },
+
+                    body:
+                        JSON.stringify(data)
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        console.log(
+            "Server response:",
+            result
+        );
+
+
+        // ==========================================
+        // REPORT CREATED
+        // ==========================================
+
+        if (
+            response.ok &&
+            result.success
+        ) {
+
+            /*
+             * IMPORTANT:
+             *
+             * We DO NOT wait for Selenium here.
+             *
+             * We immediately send the user
+             * to loading.html.
+             */
+
+            window.location.href =
+                "/loading?report_id=" +
+                result.report_id;
+
+
+            return;
+        }
+
+
+        // ==========================================
+        // SERVER ERROR
+        // ==========================================
+
+        alert(
+            result.message ||
+            "Report submission failed."
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Submission error:",
+            error
+        );
+
+
+        alert(
+            "Report submission failed!"
+        );
+
+    }
+
+}        function switchView(viewName) {
+            const landingView = document.getElementById('landing-view');
+            const trackView = document.getElementById('track-view');
+            const navPassenger = document.getElementById('nav-passenger');
+            const navTrack = document.getElementById('nav-track');
+
+            if (viewName === 'track') {
+                landingView.classList.remove('active');
+                trackView.classList.add('active');
+                navPassenger.classList.remove('active');
+                navTrack.classList.add('active');
+            } else {
+                trackView.classList.remove('active');
+                landingView.classList.add('active');
+                navTrack.classList.remove('active');
+                navPassenger.classList.active;
+                navPassenger.classList.add('active');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function fetchStatus() {
+            const inputVal = document.getElementById('trackInput').value;
+            if (!inputVal) {
+                alert('Please enter a Reference ID or PNR');
+                return;
+            }
+            document.getElementById('statusResult').style.display = 'block';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('reportModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+
+
+</body></html>

@@ -1,0 +1,215 @@
+{% extends "/admin/base.html" %}
+
+{% block title %}
+Dashboard
+{% endblock %}
+
+{% block content %}
+
+<div id="dashboard-view"
+     class="tab-panel panel-visible">
+
+    <!-- =========================================
+         DASHBOARD HEADER
+    ========================================== -->
+
+    <h1 class="dashboard-title">
+        {{ station|title }} Admin Dashboard
+    </h1>
+
+
+    <!-- =========================================
+         STATION DATA
+    ========================================== -->
+
+    <div class="group-heading">
+        Station Data
+    </div>
+
+
+    <div class="metrics-flow">
+
+
+        <!-- TOTAL REPORTS TODAY -->
+
+        <div class="premium-card">
+
+            <div class="metric-label-text">
+                Total Reports<br>Today
+            </div>
+
+            <div class="metric-value-huge">
+                {{ data.total_reports }}
+            </div>
+
+        </div>
+
+
+        <!-- REPORTING OFFICERS -->
+
+        <div class="premium-card">
+
+            <div class="metric-label-text">
+                Total Reporting<br>Officers Today
+            </div>
+
+            <div class="metric-value-huge">
+                {{ data.reporting_officers }}
+            </div>
+
+        </div>
+
+
+        <!-- BUSY OFFICERS -->
+
+        <div class="premium-card">
+
+            <div class="metric-label-text">
+                Total Busy Officers<br>Today
+            </div>
+
+            <div class="metric-value-huge">
+                {{ data.busy_officers }}
+            </div>
+
+        </div>
+
+
+        <!-- RESOLVED CASES -->
+
+        <div class="premium-card">
+
+            <div class="metric-label-text">
+                Total Resolved<br>Cases Today
+            </div>
+
+            <div class="metric-value-huge">
+                {{ data.resolved_cases }}
+            </div>
+
+        </div>
+
+
+        <!-- PENDING CASES -->
+
+        <div class="premium-card">
+
+            <div class="metric-label-text">
+                Total Pending<br>Cases Today
+            </div>
+
+            <div class="metric-value-huge">
+                {{ data.pending_cases }}
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =========================================
+         OFFICER DATA
+    ========================================== -->
+
+    <div class="group-heading">
+        Officer Data
+    </div>
+
+
+    <div class="officers-block-grid">
+
+
+        {% for officer in data.officers %}
+
+
+        <!-- =====================================
+             OFFICER CARD
+        ====================================== -->
+
+        <div class="premium-card">
+
+
+            <!-- OFFICER ID -->
+
+            <div class="card-meta-id">
+                # ID {{ officer.id }}
+            </div>
+
+
+            <!-- OFFICER NAME -->
+
+            <div class="card-main-title">
+                {{ officer.name }}
+            </div>
+
+
+            {% if officer.report_id %}
+
+
+                <!-- ACTIVE TRAIN -->
+
+                <div class="card-sub-detail">
+                    Train: {{ officer.train_number }}
+                </div>
+
+
+                <!-- ACTIVE CASE -->
+
+                <span class="neon-pill status-searching">
+                    Searching
+                </span>
+
+
+            {% else %}
+
+
+                <!-- NO ACTIVE CASE -->
+
+                <div class="card-sub-detail">
+                    No active case
+                </div>
+
+
+                <span class="neon-pill status-available">
+                    Available
+                </span>
+
+
+            {% endif %}
+
+
+        </div>
+
+
+        {% else %}
+
+
+        <!-- =====================================
+             NO OFFICERS
+        ====================================== -->
+
+        <div class="premium-card">
+
+            <div class="card-main-title">
+                No officers found
+            </div>
+
+            <div class="card-sub-detail">
+                No officers are registered at
+                {{ station|title }} station.
+            </div>
+
+        </div>
+
+
+        {% endfor %}
+
+
+    </div>
+
+
+</div>
+
+{% endblock %}
